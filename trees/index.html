@@ -51,6 +51,28 @@
   .arlink { display:inline-block; margin-top:8px; font-size:12.5px; color:#1d5b3a; font-weight:600; text-decoration:none; border:1px solid #73a89a; border-radius:999px; padding:5px 12px; }
   .arlink:hover { background:#eef6f1; }
   @media (max-width:600px){ .panel{max-width:250px; padding:10px 12px;} .panel h1{font-size:15px;} .viewswitch{top:auto; bottom:64px; left:50%; right:auto; transform:translateX(-50%);} .viewswitch button{padding:6px 9px; font-size:12px;} }
+  /* cinematic fly-to + tour */
+  .treebar { position:fixed; z-index:1000; display:none; gap:6px; padding:6px 8px; background:rgba(255,255,255,.93); border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.25); max-width:calc(100vw - 24px); overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .treebar::-webkit-scrollbar{ display:none; }
+  .treebar button { border:0; background:#f0ebec; color:#585254; border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; flex:0 0 auto; }
+  .treebar button.active { background:#73a89a; color:#fff; }
+  body.view3d .treebar { display:flex; }
+  #tourstart { position:fixed; z-index:1000; left:50%; transform:translateX(-50%); border:0; background:rgba(37,31,33,.93); color:#fff; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.35); padding:10px 18px; font-size:13.5px; font-weight:700; cursor:pointer; }
+  #tourstart:hover { background:rgba(37,31,33,1); }
+  .tourui { position:fixed; z-index:1200; left:50%; transform:translateX(-50%); background:rgba(37,31,33,.93); color:#fff; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.35); padding:6px 8px; display:none; align-items:center; gap:4px; max-width:calc(100vw - 24px); }
+  .tourui.on { display:flex; }
+  .tourui .stop { font-size:12.5px; font-weight:600; padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:44vw; }
+  .tourui button { border:0; background:rgba(255,255,255,.14); color:#fff; border-radius:999px; min-width:34px; height:34px; font-size:14px; cursor:pointer; padding:0 10px; }
+  .tourui button:hover { background:rgba(255,255,255,.28); }
+  .flybtn { display:inline-block; margin-top:10px; border:0; background:#73a89a; color:#fff; font-size:12.5px; font-weight:700; border-radius:999px; padding:8px 14px; cursor:pointer; }
+  .liverow { margin-top:9px; padding-top:8px; border-top:1px solid #ece6e7; font-size:12px; color:#585254; display:flex; align-items:flex-start; gap:7px; line-height:1.45; }
+  .liverow .pulse { width:8px; height:8px; border-radius:50%; background:#3f9d63; margin-top:4px; flex:0 0 auto; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(63,157,99,.5);} 70%{box-shadow:0 0 0 7px rgba(63,157,99,0);} 100%{box-shadow:0 0 0 0 rgba(63,157,99,0);} }
+  .liverow b { color:#251f21; }
+  .live-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-90px); z-index:1300; background:rgba(37,31,33,.93); color:#fff; font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.35); transition:transform .3s ease; max-width:calc(100vw - 24px); text-align:center; }
+  .live-toast.show { transform:translateX(-50%) translateY(0); }
+  @media (min-width:768px){ .treebar{ bottom:16px; left:50%; transform:translateX(-50%); } #tourstart{ bottom:64px; } .tourui{ bottom:64px; } }
+  @media (max-width:600px){ .treebar{ bottom:10px; left:8px; right:8px; max-width:none; } #tourstart{ bottom:112px; } .tourui{ bottom:112px; } }
 </style>
 </head>
 <body>
@@ -58,13 +80,14 @@
 <div id="map3d"></div>
 <div class="panel">
   <h1>The VIP trees of Infosys Bangalore</h1>
-  <p>7 documented plantings on the Electronic City campus, 2001 to 2019. Every tree has a public source - tap a pin for the story.</p>
+  <p>7 documented plantings on the Electronic City campus, 2001 to 2019. Every tree has a public source - tap a pin for the story, or press <b>Fly the tour</b> for a guided 3D flight through all seven.</p>
   <div class="legend">
     <span><i class="dot doc"></i>documented spot</span>
     <span><i class="dot approx"></i>approximate pin</span>
     <span><i class="dot comm"></i>community pin</span>
   </div>
   <a class="arlink" href="ar/">Try the AR app: view &amp; pin trees &rarr;</a>
+  <div class="liverow" id="liverow"><span class="pulse"></span><span id="livetext">Campus now: loading live data&hellip;</span></div>
 </div>
 <div class="viewswitch" id="viewswitch">
   <button data-view="satellite" class="active">Satellite</button>
@@ -72,6 +95,16 @@
   <button data-view="illustrated">Illustrated</button>
   <button data-view="3d">3D</button>
 </div>
+<button id="tourstart">&#9654; Fly the tour</button>
+<div class="tourui" id="tourui">
+  <span class="stop" id="tourstop"></span>
+  <button id="tourprev" title="Previous tree" aria-label="Previous tree">&#9198;</button>
+  <button id="tourpause" title="Pause" aria-label="Pause or resume">&#10074;&#10074;</button>
+  <button id="tournext" title="Next tree" aria-label="Next tree">&#9193;</button>
+  <button id="tourexit" title="Exit tour" aria-label="Exit tour">&#10005;</button>
+</div>
+<div class="treebar" id="treebar"></div>
+<div class="live-toast" id="livetoast"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="Tree details">
   <div class="sheethead" id="sheethead"><span class="grab"></span><button class="closebtn" id="sheetclose" aria-label="Close">&#10005;</button></div>
   <div class="sheetbody" id="sheetbody"></div>
@@ -147,11 +180,19 @@ var illustrated = L.imageOverlay('assets/campus-illustrated.png',
 var sheet = document.getElementById('sheet');
 function showTree(t){
   document.getElementById('sheetbody').innerHTML = popupHtml(t);
+  if (currentView !== '3d'){
+    var b = document.createElement('button');
+    b.className = 'flybtn';
+    b.textContent = 'Fly here in 3D \u25B6';
+    b.addEventListener('click', function(){ flyToTree(t); });
+    document.getElementById('sheetbody').appendChild(b);
+  }
   sheet.classList.add('open');
+  highlightChip(t);
 }
 function hideTree(){ sheet.classList.remove('open'); }
 document.getElementById('sheetclose').addEventListener('click', hideTree);
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideTree(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ hideTree(); if (tour.active) endTour(false); } });
 (function(){
   var head = document.getElementById('sheethead'), startY = null, dy = 0;
   head.addEventListener('touchstart', function(e){ startY = e.touches[0].clientY; dy = 0; }, {passive:true});
@@ -190,20 +231,84 @@ function communityPopupHtml(p){
     '<tr><td>Spot</td><td>'+Number(p.lat).toFixed(6)+', '+Number(p.lng).toFixed(6)+'</td></tr></table></div>';
   return h;
 }
+var communityMarkers = {};  // id -> Leaflet marker (marker._pdata holds the row)
+var communityCount = 0;
+function communityIcon(n){ return L.divIcon({className:'', html:'<div class="tree-pin community">C'+n+'</div>', iconSize:[28,28], iconAnchor:[14,14]}); }
+function upsertCommunityPin(p){
+  if (communityMarkers[p.id]){
+    communityMarkers[p.id].setLatLng([p.lat, p.lng]);
+    communityMarkers[p.id]._pdata = p;
+    return;
+  }
+  communityCount++;
+  var m = L.marker([p.lat, p.lng], {icon:communityIcon(communityCount), title:(p.tree_name||p.planter)}).addTo(map);
+  m._pdata = p;
+  m.on('click', function(e){ L.DomEvent.stopPropagation(e); document.getElementById('sheetbody').innerHTML = communityPopupHtml(m._pdata); sheet.classList.add('open'); });
+  communityMarkers[p.id] = m;
+}
+function removeCommunityPin(id){
+  if (communityMarkers[id]){ map.removeLayer(communityMarkers[id]); delete communityMarkers[id]; }
+}
 function loadCommunityPins(){
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
   fetch(SUPABASE_URL+'/rest/v1/tree_pins?status=eq.approved&select=id,collector,tree_name,planter,species,year,notes,lat,lng,tree_photo,board_photo&order=created_at.asc',
     {headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY}})
   .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-  .then(function(rows){
-    rows.forEach(function(p, i){
-      var icon = L.divIcon({className:'', html:'<div class="tree-pin community">C'+(i+1)+'</div>', iconSize:[28,28], iconAnchor:[14,14]});
-      var m = L.marker([p.lat, p.lng], {icon:icon, title:(p.tree_name||p.planter)}).addTo(map);
-      m.on('click', function(e){ L.DomEvent.stopPropagation(e); document.getElementById('sheetbody').innerHTML = communityPopupHtml(p); sheet.classList.add('open'); });
-    });
-  }).catch(function(){});
+  .then(function(rows){ rows.forEach(upsertCommunityPin); }).catch(function(){});
 }
 loadCommunityPins();
+
+/* Supabase realtime: approved community pins land on the map instantly.
+   Needs the tree_pins table in the project's realtime publication; the
+   5-minute silent refetch below keeps pins flowing if it is not. */
+var toastTimer = null;
+function liveToast(msg){
+  var el = document.getElementById('livetoast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 4500);
+}
+function startRealtime(){
+  loadScript('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js').then(function(){
+    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sb.channel('tree-pins-live')
+      .on('postgres_changes', {event:'*', schema:'public', table:'tree_pins'}, function(payload){
+        if (payload.eventType === 'DELETE'){ removeCommunityPin(payload.old.id); return; }
+        var p = payload.new;
+        if (p && p.status === 'approved'){
+          var isNew = !communityMarkers[p.id];
+          upsertCommunityPin(p);
+          if (isNew) liveToast('New community tree pin just landed on the map');
+        } else if (p) {
+          removeCommunityPin(p.id);
+        }
+      })
+      .subscribe();
+  }).catch(function(){});
+}
+startRealtime();
+setInterval(loadCommunityPins, 300000);
+
+/* ---------- live campus chip (Open-Meteo: free, no key, refreshes itself) ---------- */
+var WMO = {0:'clear sky',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'snow',73:'snow',75:'snow',77:'snow',80:'light showers',81:'showers',82:'heavy showers',85:'snow showers',86:'snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with hail'};
+function aqiBand(a){ if(a<=50)return['Good','#3f9d63']; if(a<=100)return['Moderate','#b8860b']; if(a<=150)return['Poor for sensitive groups','#d97b29']; if(a<=200)return['Unhealthy','#c0392b']; if(a<=300)return['Very unhealthy','#8e44ad']; return['Hazardous','#7d3c3c']; }
+function loadLive(){
+  var w = fetch('https://api.open-meteo.com/v1/forecast?latitude=12.8456&longitude=77.6615&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FKolkata').then(function(r){ return r.json(); });
+  var a = fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=12.8456&longitude=77.6615&current=us_aqi,pm2_5&timezone=Asia%2FKolkata').then(function(r){ return r.json(); });
+  Promise.all([w, a]).then(function(rs){
+    var cur = rs[0].current, aq = rs[1].current;
+    var desc = WMO[cur.weather_code] || ('weather code ' + cur.weather_code);
+    var band = aqiBand(aq.us_aqi);
+    var now = new Date();
+    var hh = now.getHours()%12 || 12, mm = ('0'+now.getMinutes()).slice(-2), ap = now.getHours() < 12 ? 'AM' : 'PM';
+    document.getElementById('livetext').innerHTML = 'Campus now: <b>'+Math.round(cur.temperature_2m)+'&deg;C</b>, '+desc+' &middot; air <b style="color:'+band[1]+'">'+aq.us_aqi+' '+band[0]+'</b> (US AQI) &middot; updated '+hh+':'+mm+' '+ap;
+  }).catch(function(){
+    document.getElementById('livetext').textContent = 'Campus now: live data unavailable right now';
+  });
+}
+loadLive();
+setInterval(loadLive, 600000);
 
 /* ---------- 3D map (MapLibre, lazy) ---------- */
 var mlmap = null, mlLoading = false;
@@ -271,10 +376,12 @@ attributionControl:{compact:true}
       layers.forEach(function(l){ if (l['source-layer']==='building' && l.id!=='campus-3d-buildings') { try{ mlmap.setLayoutProperty(l.id,'visibility','none'); }catch(e){} } });
       TREES.forEach(function(t){
         var el = pinEl(t);
-        el.addEventListener('click', function(ev){ ev.stopPropagation(); showTree(t); });
+        el.addEventListener('click', function(ev){ ev.stopPropagation(); if (tour.active) tourStop(TREES.indexOf(t)); else flyToTree(t); });
         new maplibregl.Marker({element:el}).setLngLat([t.lng, t.lat]).addTo(mlmap);
       });
       mlmap.on('click', hideTree);
+      mlmap.on('dragstart', function(){ flyToken++; stopOrbit(); if (tour.active && !tour.paused) pauseTour(); });
+      mlReady = true;
     });
     return true;
   }).catch(function(e){
@@ -300,6 +407,111 @@ function fit3d(){
   if (mlmap.getZoom() < 13.5) mlmap.jumpTo({zoom:13.5});
 }
 
+/* ---------- cinematic fly-to + guided tour ---------- */
+var mlReady = false;
+var orbitRAF = null, flyToken = 0;
+var tour = {active:false, index:0, paused:false, dwellTimer:null};
+
+function ensure3d(cb){
+  if (currentView === '3d' && mlmap && mlReady){ cb(); return; }
+  setView('3d');
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    if (currentView === '3d' && mlmap && mlReady){ clearInterval(iv); cb(); }
+    else if (tries > 75){ clearInterval(iv); }
+  }, 200);
+}
+function stopOrbit(){ if (orbitRAF){ cancelAnimationFrame(orbitRAF); orbitRAF = null; } }
+function startOrbit(){
+  stopOrbit();
+  var frame = function(){
+    if (!mlmap) return;
+    mlmap.rotateTo(mlmap.getBearing() + 0.1, {duration:0});
+    orbitRAF = requestAnimationFrame(frame);
+  };
+  orbitRAF = requestAnimationFrame(frame);
+}
+function flyToTree(t){
+  showTree(t);
+  ensure3d(function(){
+    stopOrbit();
+    var token = ++flyToken;
+    mlmap.flyTo({center:[t.lng, t.lat], zoom:18.2, pitch:62, bearing:mlmap.getBearing(), speed:0.6, curve:1.5, essential:true});
+    mlmap.once('moveend', function(){
+      if (token !== flyToken || currentView !== '3d') return;
+      startOrbit();
+      if (tour.active) scheduleAdvance();
+    });
+  });
+}
+
+var tourui = document.getElementById('tourui');
+var tourstartBtn = document.getElementById('tourstart');
+function updateTourBar(){
+  var t = TREES[tour.index];
+  document.getElementById('tourstop').textContent = (tour.index+1) + ' of ' + TREES.length + ' \u00B7 ' + t.planter;
+  document.getElementById('tourpause').innerHTML = tour.paused ? '&#9654;' : '&#10074;&#10074;';
+}
+function startTour(){
+  tour.active = true; tour.paused = false;
+  tourui.classList.add('on');
+  tourstartBtn.style.display = 'none';
+  tourStop(0);
+}
+function tourStop(i){
+  tour.index = Math.max(0, Math.min(TREES.length-1, i));
+  clearTimeout(tour.dwellTimer);
+  updateTourBar();
+  flyToTree(TREES[tour.index]);
+}
+function scheduleAdvance(){
+  clearTimeout(tour.dwellTimer);
+  if (!tour.active || tour.paused) return;
+  tour.dwellTimer = setTimeout(function(){
+    if (!tour.active || tour.paused) return;
+    if (tour.index < TREES.length-1) tourStop(tour.index+1);
+    else endTour(true);
+  }, 9000);
+}
+function pauseTour(){ tour.paused = true; clearTimeout(tour.dwellTimer); updateTourBar(); }
+function resumeTour(){ tour.paused = false; updateTourBar(); scheduleAdvance(); }
+function endTour(finished){
+  var wasActive = tour.active;
+  tour.active = false; tour.paused = false;
+  clearTimeout(tour.dwellTimer);
+  flyToken++;
+  stopOrbit();
+  tourui.classList.remove('on');
+  tourstartBtn.style.display = '';
+  if (finished && wasActive && mlmap && currentView === '3d'){
+    hideTree();
+    mlmap.fitBounds([[77.6560,12.8425],[77.6700,12.8520]], {padding:{top:150,bottom:110,left:30,right:30}, pitch:(window.innerWidth<768?50:60), bearing:-25, duration:2600});
+  }
+}
+tourstartBtn.addEventListener('click', function(){ startTour(); });
+document.getElementById('tourpause').addEventListener('click', function(){ if (tour.paused) resumeTour(); else pauseTour(); });
+document.getElementById('tourprev').addEventListener('click', function(){ if (tour.active) tourStop(tour.index-1); });
+document.getElementById('tournext').addEventListener('click', function(){ if (tour.active) tourStop(tour.index+1); });
+document.getElementById('tourexit').addEventListener('click', function(){ endTour(false); });
+
+var treebar = document.getElementById('treebar');
+TREES.forEach(function(t, i){
+  var b = document.createElement('button');
+  b.textContent = t.n + ' \u00B7 ' + t.planter;
+  b.setAttribute('data-tree', i);
+  b.addEventListener('click', function(){ if (tour.active) tourStop(i); else flyToTree(t); });
+  treebar.appendChild(b);
+});
+function highlightChip(t){
+  var btns = treebar.querySelectorAll('button');
+  btns.forEach(function(b, i){
+    var on = (t === TREES[i]);
+    b.classList.toggle('active', on);
+    if (on) b.scrollIntoView({inline:'center', block:'nearest'});
+  });
+}
+
 /* ---------- view switching ---------- */
 var currentView = 'satellite';
 function setView(v){
@@ -322,6 +534,8 @@ function setView(v){
   }
   document.getElementById('map3d').style.display='none';
   document.getElementById('map').style.visibility='visible';
+  if (tour.active) endTour(false);
+  stopOrbit(); flyToken++;
   if (mlmap){ var c3=mlmap.getCenter(); map.setView([c3.lat, c3.lng], mlmap.getZoom()); }
   map.removeLayer(sat); map.removeLayer(streets); map.removeLayer(illustrated);
   if (v==='satellite') sat.addTo(map);
@@ -334,6 +548,7 @@ function refreshButtons(){
   document.querySelectorAll('#viewswitch button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-view')===currentView);
   });
+  document.body.classList.toggle('view3d', currentView==='3d');
 }
 document.querySelectorAll('#viewswitch button').forEach(function(b){
   b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
