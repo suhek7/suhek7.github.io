@@ -69,6 +69,10 @@
   .liverow .pulse { width:8px; height:8px; border-radius:50%; background:#3f9d63; margin-top:4px; flex:0 0 auto; animation:pulse 2s infinite; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(63,157,99,.5);} 70%{box-shadow:0 0 0 7px rgba(63,157,99,0);} 100%{box-shadow:0 0 0 0 rgba(63,157,99,0);} }
   .liverow b { color:#251f21; }
+  .sighting { margin-top:10px; border-top:1px solid #ece6e7; padding-top:8px; }
+  .sighting h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#5e8f80; }
+  .sighting img { width:100%; border-radius:8px; }
+  .sighting .smeta { font-size:11.5px; color:#8a8486; margin-top:4px; }
   .live-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-90px); z-index:1300; background:rgba(37,31,33,.93); color:#fff; font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.35); transition:transform .3s ease; max-width:calc(100vw - 24px); text-align:center; }
   .live-toast.show { transform:translateX(-50%) translateY(0); }
   @media (min-width:768px){ .treebar{ bottom:16px; left:50%; transform:translateX(-50%); } #tourstart{ bottom:64px; } .tourui{ bottom:64px; } }
@@ -187,8 +191,32 @@ function showTree(t){
     b.addEventListener('click', function(){ flyToTree(t); });
     document.getElementById('sheetbody').appendChild(b);
   }
+  var sight = latestSighting(t);
+  if (sight){
+    var d = new Date(sight.created_at);
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var ds = d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    var sd = document.createElement('div');
+    sd.className = 'sighting';
+    sd.innerHTML = '<h4>Latest sighting</h4><img src="'+SUPABASE_URL+'/storage/v1/object/public/tree-photos/'+sight.tree_photo+'" alt="Latest sighting photo"><div class="smeta">Collected by '+escH(sight.collector)+' &middot; '+ds+'</div>';
+    document.getElementById('sheetbody').appendChild(sd);
+  }
   sheet.classList.add('open');
   highlightChip(t);
+}
+function distM(aLat, aLng, bLat, bLng){
+  var dLat = (aLat-bLat)*111320, dLng = (aLng-bLng)*111320*Math.cos(aLat*Math.PI/180);
+  return Math.sqrt(dLat*dLat + dLng*dLng);
+}
+function latestSighting(t){
+  var best = null;
+  Object.keys(communityMarkers).forEach(function(id){
+    var p = communityMarkers[id]._pdata;
+    if (!p || !p.tree_photo || !p.created_at) return;
+    if (distM(t.lat, t.lng, Number(p.lat), Number(p.lng)) > 40) return;
+    if (!best || String(p.created_at) > String(best.created_at)) best = p;
+  });
+  return best;
 }
 function hideTree(){ sheet.classList.remove('open'); }
 document.getElementById('sheetclose').addEventListener('click', hideTree);
@@ -251,7 +279,7 @@ function removeCommunityPin(id){
 }
 function loadCommunityPins(){
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
-  fetch(SUPABASE_URL+'/rest/v1/tree_pins?status=eq.approved&select=id,collector,tree_name,planter,species,year,notes,lat,lng,tree_photo,board_photo&order=created_at.asc',
+  fetch(SUPABASE_URL+'/rest/v1/tree_pins?status=eq.approved&select=id,collector,tree_name,planter,species,year,notes,lat,lng,tree_photo,board_photo,created_at&order=created_at.asc',
     {headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY}})
   .then(function(r){ if(!r.ok) throw 0; return r.json(); })
   .then(function(rows){ rows.forEach(upsertCommunityPin); }).catch(function(){});
