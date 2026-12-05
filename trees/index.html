@@ -65,10 +65,6 @@
   .tourui button { border:0; background:rgba(255,255,255,.14); color:#fff; border-radius:999px; min-width:34px; height:34px; font-size:14px; cursor:pointer; padding:0 10px; }
   .tourui button:hover { background:rgba(255,255,255,.28); }
   .flybtn { display:inline-block; margin-top:10px; border:0; background:#73a89a; color:#fff; font-size:12.5px; font-weight:700; border-radius:999px; padding:8px 14px; cursor:pointer; }
-  .liverow { margin-top:9px; padding-top:8px; border-top:1px solid #ece6e7; font-size:12px; color:#585254; display:flex; align-items:flex-start; gap:7px; line-height:1.45; }
-  .liverow .pulse { width:8px; height:8px; border-radius:50%; background:#3f9d63; margin-top:4px; flex:0 0 auto; animation:pulse 2s infinite; }
-  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(63,157,99,.5);} 70%{box-shadow:0 0 0 7px rgba(63,157,99,0);} 100%{box-shadow:0 0 0 0 rgba(63,157,99,0);} }
-  .liverow b { color:#251f21; }
   .sighting { margin-top:10px; border-top:1px solid #ece6e7; padding-top:8px; }
   .sighting h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#5e8f80; }
   .sighting img { width:100%; border-radius:8px; }
@@ -78,6 +74,12 @@
   .layerbtn.on { background:#73a89a; border-color:#73a89a; color:#fff; }
   .inat-pin { width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.95); border:2px solid #7cb342; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.4); cursor:pointer; }
   .live-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-90px); z-index:1300; background:rgba(37,31,33,.93); color:#fff; font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:999px; box-shadow:0 2px 12px rgba(0,0,0,.35); transition:transform .3s ease; max-width:calc(100vw - 24px); text-align:center; }
+  .campustip { background:rgba(37,31,33,.92); color:#fff; border:0; border-radius:6px; font-size:11px; font-weight:600; padding:3px 8px; box-shadow:0 1px 5px rgba(0,0,0,.4); }
+  .campustip::before { display:none; }
+  .leaflet-tile-pane, .leaflet-overlay-pane, #map3d { transition:filter 3s ease; }
+  body.night .leaflet-tile-pane { filter:brightness(.58) saturate(.7) hue-rotate(-8deg); }
+  body.night .leaflet-overlay-pane { filter:brightness(.82); }
+  body.night #map3d { filter:brightness(.58) saturate(.72) hue-rotate(-8deg); }
   .live-toast.show { transform:translateX(-50%) translateY(0); }
   @media (min-width:768px){ .treebar{ bottom:16px; left:50%; transform:translateX(-50%); } #tourstart{ bottom:64px; } .tourui{ bottom:64px; } }
   @media (max-width:600px){ .treebar{ bottom:10px; left:8px; right:8px; max-width:none; } #tourstart{ bottom:112px; } .tourui{ bottom:112px; } }
@@ -95,8 +97,7 @@
     <span><i class="dot comm"></i>community pin</span>
   </div>
   <a class="arlink" href="ar/">Try the AR app: view &amp; pin trees &rarr;</a>
-  <div class="liverow" id="liverow"><span class="pulse"></span><span><span id="livetext">Campus now: loading live data&hellip;</span><br><span id="livesub"></span></span></div>
-  <div class="layersrow">Layers: <button class="layerbtn" id="radarbtn" title="Live rain radar over the 2D map">Rain radar</button> <button class="layerbtn" id="inatbtn" title="Plants recently spotted around the campus, from iNaturalist">Spotted nearby</button></div>
+  <div class="layersrow">Layers: <button class="layerbtn" id="inatbtn" title="Plants recently spotted around the campus, from iNaturalist">Spotted nearby</button></div>
 </div>
 <div class="viewswitch" id="viewswitch">
   <button data-view="satellite" class="active">Satellite</button>
@@ -186,6 +187,57 @@ var streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 var illustrated = L.imageOverlay('assets/campus-illustrated.png',
   [[12.838581915230746,77.6458740234375],[12.860004340637046,77.67333984375]],
   {attribution:'Illustration drawn from &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+
+/* ---------- campus detail (OpenStreetMap, cached snapshot) ---------- */
+fetch('assets/campus-osm.geojson').then(function(r){ return r.json(); }).then(function(gj){
+  L.geoJSON(gj, {
+    style: function(f){
+      var k = f.properties.kind;
+      if (k === 'building') return {color:'rgba(255,255,255,.5)', weight:1, fillColor:'#ffffff', fillOpacity:0.05};
+      if (k === 'footpath') return {color:'#ffe0a8', weight:1.2, opacity:.65, dashArray:'3,5'};
+      return {color:'#ffffff', weight:1.6, opacity:.35};
+    },
+    pointToLayer: function(f, ll){
+      var k = f.properties.kind;
+      if (k === 'tree') return L.circleMarker(ll, {radius:3.5, color:'#7cb342', weight:1.5, fillColor:'#7cb342', fillOpacity:.75});
+      if (k === 'entrance') return L.circleMarker(ll, {radius:3, color:'#90caf9', weight:1.5, fillColor:'#90caf9', fillOpacity:.7});
+      return L.circleMarker(ll, {radius:3, color:'#ffb74d', weight:1.5, fillColor:'#ffb74d', fillOpacity:.75});
+    },
+    onEachFeature: function(f, l){
+      if (f.properties && f.properties.name) l.bindTooltip(f.properties.name, {direction:'top', className:'campustip', offset:[0,-4]});
+    }
+  }).addTo(map);
+}).catch(function(){});
+
+/* ---------- day/night ambience (computed locally from campus sunrise/sunset, no data shown) ---------- */
+var CAMPUS_LAT = 12.8456, CAMPUS_LON = 77.6615;
+function sunTimes(date, lat, lon){
+  var rad = Math.PI/180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, obl = rad*23.4397;
+  function toJulian(d){ return d.valueOf()/dayMs - 0.5 + J1970; }
+  function fromJulian(j){ return new Date((j + 0.5 - J1970)*dayMs); }
+  var lw = rad*-lon, phi = rad*lat;
+  var d = toJulian(date) - J2000;
+  var n = Math.round(d - 0.0009 - lw/(2*Math.PI));
+  var ds = 0.0009 + lw/(2*Math.PI) + n;
+  var M = rad*(357.5291 + 0.98560028*ds);
+  var C = rad*(1.9148*Math.sin(M) + 0.02*Math.sin(2*M) + 0.0003*Math.sin(3*M));
+  var L = M + C + rad*102.9372 + Math.PI;
+  var dec = Math.asin(Math.sin(L)*Math.sin(obl));
+  var Jnoon = J2000 + ds + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+  var cosH = (Math.sin(rad*-0.833) - Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec));
+  cosH = Math.max(-1, Math.min(1, cosH));
+  var w = Math.acos(cosH);
+  var Jset = J2000 + (0.0009 + (w+lw)/(2*Math.PI) + n) + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+  var Jrise = Jnoon - (Jset - Jnoon);
+  return {sunrise: fromJulian(Jrise), sunset: fromJulian(Jset)};
+}
+function applyAmbience(){
+  var now = new Date();
+  var t = sunTimes(now, CAMPUS_LAT, CAMPUS_LON);
+  document.body.classList.toggle('night', now < t.sunrise || now > t.sunset);
+}
+applyAmbience();
+setInterval(applyAmbience, 60000);
 var sheet = document.getElementById('sheet');
 function showTree(t){
   document.getElementById('sheetbody').innerHTML = popupHtml(t);
@@ -322,57 +374,6 @@ function startRealtime(){
 }
 startRealtime();
 setInterval(loadCommunityPins, 300000);
-
-/* ---------- live campus chip (Open-Meteo: free, no key, refreshes itself) ---------- */
-var WMO = {0:'clear sky',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'snow',73:'snow',75:'snow',77:'snow',80:'light showers',81:'showers',82:'heavy showers',85:'snow showers',86:'snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with hail'};
-function aqiBand(a){ if(a<=50)return['Good','#3f9d63']; if(a<=100)return['Moderate','#b8860b']; if(a<=150)return['Poor for sensitive groups','#d97b29']; if(a<=200)return['Unhealthy','#c0392b']; if(a<=300)return['Very unhealthy','#8e44ad']; return['Hazardous','#7d3c3c']; }
-function fmtClock(iso){ var p = String(iso).split('T')[1].split(':'); var h = +p[0]; var ap = h < 12 ? 'AM' : 'PM'; h = h%12 || 12; return h + ':' + p[1] + ' ' + ap; }
-function loadLive(){
-  var w = fetch('https://api.open-meteo.com/v1/forecast?latitude=12.8456&longitude=77.6615&current=temperature_2m,weather_code,wind_speed_10m,uv_index&daily=sunrise,sunset&minutely_15=precipitation&forecast_minutely_15=4&timezone=Asia%2FKolkata').then(function(r){ return r.json(); });
-  var a = fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=12.8456&longitude=77.6615&current=us_aqi,pm2_5&timezone=Asia%2FKolkata').then(function(r){ return r.json(); });
-  Promise.all([w, a]).then(function(rs){
-    var cur = rs[0].current, aq = rs[1].current;
-    var desc = WMO[cur.weather_code] || ('weather code ' + cur.weather_code);
-    var band = aqiBand(aq.us_aqi);
-    var now = new Date();
-    var hh = now.getHours()%12 || 12, mm = ('0'+now.getMinutes()).slice(-2), ap = now.getHours() < 12 ? 'AM' : 'PM';
-    document.getElementById('livetext').innerHTML = 'Campus now: <b>'+Math.round(cur.temperature_2m)+'&deg;C</b>, '+desc+' &middot; air <b style="color:'+band[1]+'">'+aq.us_aqi+' '+band[0]+'</b> (US AQI) &middot; updated '+hh+':'+mm+' '+ap;
-    var rain = ((rs[0].minutely_15 && rs[0].minutely_15.precipitation) || []).reduce(function(x, y){ return x + y; }, 0);
-    var bits = [rain > 0 ? 'rain likely next hour (' + rain.toFixed(1) + ' mm)' : 'no rain next hour'];
-    if (typeof cur.uv_index === 'number') bits.push('UV ' + Math.round(cur.uv_index));
-    if (rs[0].daily && rs[0].daily.sunset && rs[0].daily.sunset[0]) bits.push('sunset ' + fmtClock(rs[0].daily.sunset[0]));
-    document.getElementById('livesub').textContent = bits.join(' \u00B7 ');
-  }).catch(function(){
-    document.getElementById('livetext').textContent = 'Campus now: live data unavailable right now';
-  });
-}
-loadLive();
-setInterval(loadLive, 600000);
-
-/* ---------- rain radar layer (RainViewer: free, no key, refreshes every 10 min) ---------- */
-var radarLayer = null, radarOn = false, radarTimer = null;
-function refreshRadar(){
-  fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){ return r.json(); }).then(function(d){
-    var frames = (d.radar && d.radar.past) || [];
-    if (!frames.length) return;
-    var url = d.host + frames[frames.length-1].path + '/256/{z}/{x}/{y}/2/1_1.png';
-    if (radarLayer){ radarLayer.setUrl(url); }
-    else {
-      radarLayer = L.tileLayer(url, {opacity:0.65, zIndex:5, maxNativeZoom:7, maxZoom:19, attribution:'Radar &copy; <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>'});
-      if (radarOn) radarLayer.addTo(map);
-    }
-  }).catch(function(){});
-}
-document.getElementById('radarbtn').addEventListener('click', function(){
-  radarOn = !radarOn;
-  this.classList.toggle('on', radarOn);
-  clearInterval(radarTimer);
-  if (radarOn){
-    refreshRadar();
-    if (radarLayer) radarLayer.addTo(map);
-    radarTimer = setInterval(refreshRadar, 600000);
-  } else if (radarLayer){ map.removeLayer(radarLayer); }
-});
 
 /* ---------- spotted nearby (iNaturalist: free, no key) ---------- */
 var inatOn = false, inatLoaded = false, inatMarkers = [];
