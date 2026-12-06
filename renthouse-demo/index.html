@@ -116,7 +116,7 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 <!-- HOME -->
 <section class="scr" id="home"><div class="ribbon">DEMO. Sample data only.</div>
 <div class="map" id="map"><div class="search">Search area, e.g. Mathigiri</div></div>
-<div class="sheet" id="card"><div class="grab"></div><div style="display:flex;gap:10px"><div class="thumb"></div><div style="flex:1"><span class="pill">Owner verified</span><span class="pill">Still vacant</span><h3 id="cT" style="font-size:16px;margin-top:3px"></h3><div id="cP" style="font-size:17px;font-weight:700;color:var(--pri)"></div><div class="sub" id="cS"></div></div></div>
+<div class="sheet" id="card"><div class="grab"></div><div style="display:flex;gap:10px"><div class="thumb"></div><div style="flex:1"><span class="pill">Live photo badge</span><span class="pill">Still vacant</span><h3 id="cT" style="font-size:16px;margin-top:3px"></h3><div id="cP" style="font-size:17px;font-weight:700;color:var(--pri)"></div><div class="sub" id="cS"></div><div class="sub" style="font-size:11px;margin-top:3px">Badge: owner took live photos in the app. It does not prove ownership.</div></div></div>
 <div class="row" style="margin:12px 0 0"><button class="btn sm" onclick="askOpen()">Ask the owner</button><button class="btn sm g" onclick="go('profile')">Owner profile</button></div></div>
 <div class="nav"><button class="on">Map</button><button onclick="toast('Demo: list view not built')">List</button><button onclick="go('post')">Post</button><button onclick="go('chat')">Chats</button><button onclick="go('me')">Me</button></div></section>
 
@@ -163,7 +163,7 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 
 <!-- PROFILE -->
 <section class="scr" id="profile"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Owner profile</h1><p>Member since Nov 2026</p></div></div>
-<div class="card"><b style="font-size:16px">Owner, Mathigiri</b><div style="margin:4px 0"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <b>4.6</b> <span class="sub">(12 visited tenants)</span></div><span class="pill">Owner verified</span><span class="pill">Replies in about 3h</span></div>
+<div class="card"><b style="font-size:16px">Owner, Mathigiri</b><div style="margin:4px 0"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <b>4.6</b> <span class="sub">(12 visited tenants)</span></div><span class="pill">Live photo badge</span><span class="pill">Replies in about 3h</span></div>
 <div class="lbl">Reviews</div>
 <div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span class="sub">Verified tenant, Nov 28</span><div style="font-size:14px;margin-top:4px">Home was as listed. No fee asked.</div><div class="soft" style="margin:8px 0 0"><b>Owner reply:</b> Thank you!</div><div class="sub" style="margin-top:6px"><a class="l" onclick="toast('Review reported (demo)')">Report this review</a></div></div>
 <div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <span class="sub">Priya, Nov 20</span><div style="font-size:14px;margin-top:4px">Good owner, a bit far from the bus stop.</div></div>
@@ -172,7 +172,7 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 <!-- POST -->
 <section class="scr" id="post"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Post a listing</h1><p>Free, always. About 2 minutes.</p></div></div>
 <div class="lbl">Photos (min 3)</div><div class="in" onclick="toast('Demo: gallery picker')">Add from gallery</div>
-<div class="note">Gallery photos are fine. <b>Take live photos at the home to get verified.</b> Without it your listing shows "Not verified yet". Reused photos are flagged.</div>
+<div class="note">Gallery photos are fine. <b>Take live photos in the app at the home for the stronger badge.</b> Gallery photos get the basic badge. No photos from the app means no badge yet. Reused photos are flagged. A badge does not prove ownership.</div>
 <div class="lbl">City</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Hosur</span><span class="chip" onclick="pickOne(this)">Bangalore</span></div>
 <div class="lbl">Area and type</div><input class="in" value="Mathigiri, 2BHK">
 <div class="lbl">Rent and deposit</div><input class="in" value="9,500 / 30,000">
@@ -180,12 +180,12 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 <label class="card" style="display:block;font-size:14px"><input type="checkbox" checked> &nbsp;I confirm I am the owner, not a broker</label>
 <div class="note">Every week we ask "Still vacant?". One tap keeps the listing live. No reply, it hides.</div>
 <div class="lbl">Get requests</div><div class="chips"><span class="chip on" onclick="pick(this)">In-app</span><span class="chip on" onclick="pick(this)">Phone notification</span><span class="chip" onclick="pick(this)">Telegram</span></div>
-<button class="btn" onclick="toast('Published as Not verified yet (demo)');go('verify')">Publish listing</button></section>
+<button class="btn" onclick="toast('Published with no badge yet (demo)');go('verify')">Publish listing</button></section>
 
 <!-- VERIFY -->
-<section class="scr" id="verify"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Get verified</h1><p>Optional. Posting works without it.</p></div></div>
-<div class="card"><span class="pill o">Not verified yet</span><div class="sub">Your listing shows this until you add photos of the home. Live camera photos taken at the home give the stronger badge and rank higher. Gallery photos give the basic badge. Our server stamps the time on every upload.</div></div>
-<div class="soft">Before we verify you: we collect photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
+<section class="scr" id="verify"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Get a photo badge</h1><p>Optional. Posting works without it.</p></div></div>
+<div class="card"><span class="pill o">No badge yet</span><div class="sub">Add photos of the home. Live photos taken in the app camera give the stronger "Live photo badge" and rank higher. Gallery photos give the basic "Gallery photo badge". We record the upload time. That is not proof of when or where a photo was taken. Neither badge proves you own the home.</div></div>
+<div class="soft">Before we check your photos: we collect photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
 <label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cons"> &nbsp;I agree to this check</label>
 <div class="cam" id="cam">Camera (demo)<b id="camL">Front of home</b></div>
 <div class="chips" id="camc"><span class="chip">Front of home</span><span class="chip">Living room</span><span class="chip">Kitchen</span></div>
