@@ -88,24 +88,24 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 <div class="toast" id="toast"></div>
 
 <!-- INTRO -->
-<section class="scr" id="intro1"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<section class="scr" id="intro1"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
 <div class="hero"><i class="puff"></i><i class="puff p2"></i><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30L32 8l26 22"/><path d="M12 27v27h40V27"/><rect x="26" y="36" width="12" height="18" rx="6"/><rect x="16" y="32" width="7" height="7"/><path d="M44 18v-8h5v13"/></svg></div>
 <div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Rent a home. Free.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">No fees, no subscriptions.</p></div>
 <div style="flex:1"></div><div class="dots"><i class="on"></i><i></i><i></i></div><button class="btn pp" onclick="go('intro2')">Next</button><div style="height:20px"></div></section>
 
-<section class="scr" id="intro2"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<section class="scr" id="intro2"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
 <div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="8" width="32" height="48" rx="3"/><path d="M22 14h20v14H22z"/><circle cx="40" cy="38" r="1.6" fill="#2e1d12"/><path d="M8 56h48"/><circle cx="52" cy="22" r="5"/><path d="M52 27v14m0-4h4m-4 6h3"/></svg></div>
 <div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">No brokers.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">Owners post their own homes. Tenants can report brokers, and reported accounts are reviewed and removed.</p></div>
 <div style="flex:1"></div><div class="dots"><i></i><i class="on"></i><i></i></div><button class="btn pp" onclick="go('intro3')">Next</button><div style="height:20px"></div></section>
 
-<section class="scr" id="intro3"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<section class="scr" id="intro3"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
 <div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 28L32 8l26 20"/><rect x="14" y="28" width="36" height="26" rx="3"/><rect x="26" y="38" width="12" height="10" rx="2"/><path d="M28 38v-3a4 4 0 018 0v3"/></svg></div>
 <div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Chat stays private.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">Talk to owners inside the app. Your phone number is shared only if you both choose to.</p></div>
-<div style="flex:1"></div><div class="dots"><i></i><i></i><i class="on"></i></div><button class="btn pp" onclick="go('lang')">Get started</button><div style="height:20px"></div></section>
+<div style="flex:1"></div><div class="dots"><i></i><i></i><i class="on"></i></div><button class="btn pp" onclick="go(langDone?'home':'lang')">Get started</button><div style="height:20px"></div></section>
 
 <!-- LANGUAGE -->
 <section class="scr" id="lang"><div class="top"><div><h1>Choose your language</h1><p>You can change it any time in Me</p></div></div>
-<div id="langs" style="padding:8px 0"></div><div class="note">Demo: only the language name changes. Real translations come at build time.</div></section>
+<div id="langs" style="padding:8px 0"></div><div class="note">Demo: only the intro cards change language. Draft translations, to be checked by native speakers.</div></section>
 
 <!-- HOME -->
 <section class="scr" id="home"><div class="ribbon">DEMO. Sample data only.</div>
@@ -218,6 +218,17 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 </div>
 
 <script>
+/* DRAFT TRANSLATIONS: machine-quality drafts, to be checked by native speakers before any real use. */
+var TR={
+en:{t:['Rent a home. Free.','No brokers.','Chat stays private.'],s:['No fees, no subscriptions.','Owners post their own homes. Tenants can report brokers, and reported accounts are reviewed and removed.','Talk to owners inside the app. Your phone number is shared only if you both choose to.'],n:'Next',g:'Get started',k:'Skip'},
+ta:{t:['வீடு வாடகைக்கு. இலவசம்.','தரகர்கள் இல்லை.','அரட்டை தனிப்பட்டதாக இருக்கும்.'],s:['கட்டணம் இல்லை, சந்தா இல்லை.','உரிமையாளர்கள் தங்கள் வீடுகளை தாங்களே பதிவிடுகிறார்கள். வாடகைதாரர்கள் தரகர்களைப் புகார் செய்யலாம்; புகாரான கணக்குகள் ஆய்வு செய்யப்பட்டு நீக்கப்படும்.','செயலிக்குள்ளேயே உரிமையாளர்களிடம் பேசுங்கள். நீங்கள் இருவரும் விரும்பினால் மட்டுமே உங்கள் தொலைபேசி எண் பகிரப்படும்.'],n:'அடுத்து',g:'தொடங்குங்கள்',k:'தவிர்'},
+kn:{t:['ಮನೆ ಬಾಡಿಗೆಗೆ. ಉಚಿತ.','ದಲ್ಲಾಳಿಗಳಿಲ್ಲ.','ಚಾಟ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.'],s:['ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ, ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ.','ಮಾಲೀಕರು ತಮ್ಮ ಮನೆಗಳನ್ನು ತಾವೇ ಪೋಸ್ಟ್ ಮಾಡುತ್ತಾರೆ. ಬಾಡಿಗೆದಾರರು ದಲ್ಲಾಳಿಗಳನ್ನು ವರದಿ ಮಾಡಬಹುದು; ವರದಿಯಾದ ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.','ಆ್ಯಪ್ ಒಳಗೇ ಮಾಲೀಕರೊಂದಿಗೆ ಮಾತನಾಡಿ. ನೀವಿಬ್ಬರೂ ಬಯಸಿದರೆ ಮಾತ್ರ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಹಂಚಿಕೆಯಾಗುತ್ತದೆ.'],n:'ಮುಂದೆ',g:'ಪ್ರಾರಂಭಿಸಿ',k:'ಬಿಟ್ಟುಬಿಡಿ'},
+ml:{t:['വീട് വാടകയ്ക്ക്. സൗജന്യം.','ബ്രോക്കർമാരില്ല.','ചാറ്റ് സ്വകാര്യമായിരിക്കും.'],s:['ഫീസില്ല, സബ്സ്ക്രിപ്ഷനില്ല.','ഉടമകൾ സ്വന്തം വീടുകൾ സ്വയം പോസ്റ്റ് ചെയ്യുന്നു. വാടകക്കാർക്ക് ബ്രോക്കർമാരെ റിപ്പോർട്ട് ചെയ്യാം; റിപ്പോർട്ട് ചെയ്യപ്പെട്ട അക്കൗണ്ടുകൾ പരിശോധിച്ച് നീക്കം ചെയ്യും.','ആപ്പിനുള്ളിൽ തന്നെ ഉടമകളോട് സംസാരിക്കാം. നിങ്ങൾ ഇരുവരും ആഗ്രഹിച്ചാൽ മാത്രമേ നിങ്ങളുടെ ഫോൺ നമ്പർ പങ്കിടൂ.'],n:'അടുത്തത്',g:'തുടങ്ങാം',k:'ഒഴിവാക്കുക'},
+te:{t:['ఇల్లు అద్దెకు. ఉచితం.','బ్రోకర్లు లేరు.','చాట్ ప్రైవేట్‌గా ఉంటుంది.'],s:['ఫీజులు లేవు, సబ్‌స్క్రిప్షన్ లేదు.','యజమానులు తమ ఇళ్లను తామే పోస్ట్ చేస్తారు. అద్దెదారులు బ్రోకర్లను రిపోర్ట్ చేయవచ్చు; రిపోర్ట్ అయిన ఖాతాలను సమీక్షించి తొలగిస్తాం.','యాప్ లోపలే యజమానులతో మాట్లాడండి. మీరిద్దరూ ఒప్పుకుంటేనే మీ ఫోన్ నంబర్ షేర్ అవుతుంది.'],n:'తదుపరి',g:'ప్రారంభించండి',k:'దాటవేయి'},
+hi:{t:['किराए का घर। मुफ़्त।','कोई ब्रोकर नहीं।','चैट निजी रहती है।'],s:['कोई शुल्क नहीं, कोई सब्सक्रिप्शन नहीं।','मालिक अपने घर खुद पोस्ट करते हैं। किरायेदार ब्रोकर की रिपोर्ट कर सकते हैं, और रिपोर्ट किए गए खातों की जाँच कर उन्हें हटाया जाता है।','ऐप के अंदर ही मालिकों से बात करें। आपका फ़ोन नंबर तभी साझा होता है जब आप दोनों चाहें।'],n:'आगे',g:'शुरू करें',k:'छोड़ें'}};
+var LK=['en','ta','kn','ml','te','hi'],langDone=false;
+function applyLang(code){var d=TR[code];[1,2,3].forEach(function(i){var s=$('intro'+i);s.querySelector('h1').textContent=d.t[i-1];s.querySelector('p.sub').textContent=d.s[i-1];s.querySelector('.btn.pp').textContent=(i===3?d.g:d.n);s.firstElementChild.textContent=d.k})}
+
 var $=function(i){return document.getElementById(i)};
 var cur='intro1',signed=false,photos=0;
 var ORD=['intro1','intro2','intro3','lang'];function go(id){var a=ORD.indexOf(cur),b=ORD.indexOf(id);document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on','fwd','bck')});var e=$(id);e.classList.add('on');if(b>=0&&a>=0)e.classList.add(b>=a?'fwd':'bck');cur=id;if(id==='home')showHome();}
@@ -226,7 +237,7 @@ function pick(el){el.classList.toggle('on')}
 function pickOne(el){[].forEach.call(el.parentNode.children,function(c){c.classList.remove('on')});el.classList.add('on')}
 var L=[['English','English'],['தமிழ்','Tamil'],['ಕನ್ನಡ','Kannada'],['മലയാളം','Malayalam'],['తెలుగు','Telugu'],['हिन्दी','Hindi']];
 $('langs').innerHTML=L.map(function(l,i){return '<div class="card" style="font-size:17px;display:flex;justify-content:space-between;padding:15px" onclick="chooseLang('+i+')"><span>'+l[0]+'</span><span class="sub">'+l[1]+'</span></div>'}).join('');
-function chooseLang(i){toast('Language: '+L[i][1]+' (demo)');go('home')}
+function chooseLang(i){applyLang(LK[i]);langDone=true;if(i===0){toast('Language: English');go('home')}else{toast(L[i][1]+': intro shown in this language (draft translation)');go('intro1')}}
 var homes=[{t:'2BHK, Mathigiri',p:'Rs 9,500 /mo',s:'Family, 2nd floor, 1.2 km',x:200,y:240,l:'9,500'},{t:'1BHK, Bagalur Rd',p:'Rs 5,500 /mo',s:'Bachelors ok, 0.8 km',x:290,y:170,l:'5.5k'},{t:'2BHK, Hosur Rd',p:'Rs 12,000 /mo',s:'Family, 3rd floor, 2.4 km',x:105,y:320,l:'12k'},{t:'1BHK, SIPCOT',p:'Rs 7,000 /mo',s:'Any, 1.9 km',x:250,y:380,l:'7k'},{t:'2BHK, Whitefield',p:'Rs 9,500 /mo',s:'Family, 4.0 km',x:90,y:140,l:'9.5k'}];
 var sel=0;
 function showHome(){var m=$('map');m.querySelectorAll('.pin').forEach(function(p){p.remove()});homes.forEach(function(h,i){var d=document.createElement('div');d.className='pin'+(i===sel&&$('card').classList.contains('up')?' sel':'');d.style.left=h.x+'px';d.style.top=h.y+'px';d.textContent=h.l;d.onclick=function(){sel=i;openCard()};m.appendChild(d)})}
@@ -244,7 +255,7 @@ function doDel(){if($('delIn').value.trim()!=='DELETE'){toast('Type DELETE to co
 (function(){var order=['intro1','intro2','intro3'],sx=null,sy=null;
 function start(x,y){sx=x;sy=y}
 function end(x,y){if(sx===null)return;var dx=x-sx,dy=y-sy;sx=null;var i=order.indexOf(cur);if(i<0||Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
- if(dx<0){go(i<2?order[i+1]:'lang')}else if(i>0){go(order[i-1])}}
+ if(dx<0){go(i<2?order[i+1]:(langDone?'home':'lang'))}else if(i>0){go(order[i-1])}}
 order.forEach(function(id){var el=$(id);
  el.addEventListener('touchstart',function(e){start(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
  el.addEventListener('touchend',function(e){var c=e.changedTouches[0];end(c.clientX,c.clientY)},{passive:true});
