@@ -227,7 +227,7 @@ ml:{t:['വീട് വാടകയ്ക്ക്. സൗജന്യം.','�
 te:{t:['ఇల్లు అద్దెకు. ఉచితం.','బ్రోకర్లు లేరు.','చాట్ ప్రైవేట్‌గా ఉంటుంది.'],s:['ఫీజులు లేవు, సబ్‌స్క్రిప్షన్ లేదు.','యజమానులు తమ ఇళ్లను తామే పోస్ట్ చేస్తారు. అద్దెదారులు బ్రోకర్లను రిపోర్ట్ చేయవచ్చు; రిపోర్ట్ అయిన ఖాతాలను సమీక్షించి తొలగిస్తాం.','యాప్ లోపలే యజమానులతో మాట్లాడండి. మీరిద్దరూ ఒప్పుకుంటేనే మీ ఫోన్ నంబర్ షేర్ అవుతుంది.'],n:'తదుపరి',g:'ప్రారంభించండి',k:'దాటవేయి'},
 hi:{t:['किराए का घर। मुफ़्त।','कोई ब्रोकर नहीं।','चैट निजी रहती है।'],s:['कोई शुल्क नहीं, कोई सब्सक्रिप्शन नहीं।','मालिक अपने घर खुद पोस्ट करते हैं। किरायेदार ब्रोकर की रिपोर्ट कर सकते हैं, और रिपोर्ट किए गए खातों की जाँच कर उन्हें हटाया जाता है।','ऐप के अंदर ही मालिकों से बात करें। आपका फ़ोन नंबर तभी साझा होता है जब आप दोनों चाहें।'],n:'आगे',g:'शुरू करें',k:'छोड़ें'}};
 var LK=['en','ta','kn','ml','te','hi'],langDone=false;
-function applyLang(code){var d=TR[code];[1,2,3].forEach(function(i){var s=$('intro'+i);s.querySelector('h1').textContent=d.t[i-1];s.querySelector('p.sub').textContent=d.s[i-1];s.querySelector('.btn.pp').textContent=(i===3?d.g:d.n);s.firstElementChild.textContent=d.k})}
+function applyLang(code){var d=TR[code];document.documentElement.lang=code;[1,2,3].forEach(function(i){var s=$('intro'+i);s.querySelector('h1').textContent=d.t[i-1];s.querySelector('p.sub').textContent=d.s[i-1];s.querySelector('.btn.pp').textContent=(i===3?d.g:d.n);s.firstElementChild.textContent=d.k})}
 
 var $=function(i){return document.getElementById(i)};
 var cur='intro1',signed=false,photos=0;
