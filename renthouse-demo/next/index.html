@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Rent House demo (sample data)</title>
+<style>
+:root{--pri:#7a4a2b;--pri2:#5f3820;--bg:#faf4ec;--txt:#2e1d12;--mut:#6b5648;--line:#dccbb8;--soft:#f5eadb;--pill:#f3e3d0;--pilltx:#6b3d1f;--tan1:#e4c9a8;--tan2:#c49a6c;--red:#a8281f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#d9cbb9;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--txt)}
+#app{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;background:var(--bg);overflow:hidden}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto}
+.scr.on{display:flex}
+.top{background:var(--pri);color:#fff;padding:16px 16px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.top h1{font-size:19px}.top p{font-size:12px;opacity:.9;margin-top:2px}
+.back{background:none;border:0;color:#fff;font-size:22px;padding:0 4px}
+.btn{display:block;width:calc(100% - 28px);margin:10px 14px;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700}
+.btn:active{background:var(--pri2)}
+.btn.g{background:#fff;color:var(--txt);border:1px solid var(--line)}
+.btn.r{background:var(--red)}
+.btn.sm{padding:10px;font-size:14px;margin:0}
+.card{background:#fff;border-radius:14px;margin:10px 14px;padding:12px;box-shadow:0 1px 4px #0002}
+.sub{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.note{font-size:12px;color:var(--mut);margin:6px 16px;line-height:1.4}
+.lbl{font-size:13px;font-weight:700;margin:12px 14px 0}
+.pill{display:inline-block;font-size:11.5px;padding:3px 8px;border-radius:99px;background:var(--pill);color:var(--pilltx);margin:0 4px 4px 0}
+.pill.o{background:#f6e1b8;color:#6b4300}
+.chips{margin:8px 14px}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:99px;padding:8px 13px;font-size:13px;margin:0 5px 7px 0}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.in{width:calc(100% - 28px);margin:8px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;color:var(--txt);font-family:inherit}
+.nav{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:10px 0 12px;flex-shrink:0;font-size:12px}
+.nav button{background:none;border:0;color:var(--mut);font-size:12px;padding:4px 10px}
+.nav button.on{color:var(--pri);font-weight:700}
+.soft{background:var(--soft);border-radius:10px;padding:10px;font-size:12.5px;margin:8px 14px;line-height:1.45}
+.warn{background:#f6e1b8;color:#5c3a00;border-radius:10px;padding:10px;font-size:12.5px;margin:8px 14px;line-height:1.4}
+/* intro */
+.hero{margin:26px 24px;height:250px;border-radius:24px;background:linear-gradient(135deg,var(--tan1),var(--tan2));display:flex;align-items:center;justify-content:center}
+.dots{text-align:center;margin:18px 0}.dots i{display:inline-block;width:8px;height:8px;border-radius:9px;background:#d4c2ae;margin:0 3px}.dots i.on{width:22px;background:var(--pri)}
+/* map */
+.map{position:relative;flex:1;background:linear-gradient(135deg,#ecd9bf,var(--tan2));overflow:hidden}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(60deg,transparent 0 70px,#ffffff30 70px 74px),repeating-linear-gradient(-30deg,transparent 0 90px,#ffffff26 90px 94px)}
+.search{position:absolute;top:14px;left:14px;right:14px;background:#fff;border-radius:12px;padding:12px;font-size:14px;color:var(--mut);box-shadow:0 1px 4px #0003}
+.pin{position:absolute;background:var(--pri);color:#fff;border:2px solid #fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.pin.sel{background:#fff;color:var(--pri);border-color:var(--pri);font-size:14px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 16px;box-shadow:0 -2px 12px #0004;transform:translateY(110%);transition:transform .25s;z-index:5}
+.sheet.up{transform:none}
+.grab{width:40px;height:4px;background:#ccc;border-radius:9px;margin:0 auto 10px}
+.dim{position:absolute;inset:0;background:#2e1d1299;display:none;z-index:4}.dim.on{display:block}
+.thumb{width:90px;height:80px;border-radius:10px;background:linear-gradient(135deg,var(--tan1),var(--tan2));flex-shrink:0}
+/* chat */
+.msg{max-width:78%;padding:9px 12px;font-size:14px;margin:6px 14px;border-radius:14px;line-height:1.35}
+.msg.me{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+.msg.ow{background:#fff;box-shadow:0 1px 2px #0002;border-bottom-left-radius:3px}
+.bar{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line);flex-shrink:0}
+.bar .in{margin:0;flex:1}
+.bar button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:700}
+.star{font-size:40px;color:#c9b8a5;background:none;border:0;padding:0 3px}.star.on{color:#c78a00}
+.cam{margin:14px;height:230px;border-radius:14px;background:linear-gradient(135deg,#3b2a1f,#6a5242);color:#fff;font-size:13px;padding:12px;position:relative}
+.cam b{position:absolute;bottom:12px;left:12px}
+.row{display:flex;gap:8px;margin:0 14px}.row>*{flex:1}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--txt);color:#fff;font-size:13px;padding:10px 16px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.ribbon{background:#3b2a1f;color:#f6e1b8;font-size:11px;text-align:center;padding:5px;flex-shrink:0}
+a.l{color:var(--pri);text-decoration:underline;font-size:13px}
+.menu{display:block;width:calc(100% - 28px);text-align:left;margin:8px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;color:var(--txt)}
+
+/* intro animation */
+@keyframes slideF{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideB{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes smoke{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translateY(-26px) scale(1.3)}}
+.scr.on.fwd{animation:slideF .38s ease-out}.scr.on.bck{animation:slideB .38s ease-out}
+.hero svg{animation:floaty 3.4s ease-in-out .9s infinite}
+.hero svg path,.hero svg rect,.hero svg circle{stroke-dasharray:200;animation:draw 1.1s ease-out both}
+.hero svg rect:nth-of-type(2),.hero svg path:nth-of-type(2){animation-delay:.25s}
+.hero svg *:nth-child(n+3){animation-delay:.5s}
+.hero{position:relative}
+.puff{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;left:calc(50% + 22px);top:58px;animation:smoke 3s ease-out infinite}
+.puff.p2{animation-delay:1.5s;left:calc(50% + 26px)}
+.scr.on .rz{animation:rise .6s ease-out .25s both}
+.scr.on .rz2{animation:rise .6s ease-out .45s both}
+.scr.on .btn.pp{animation:pop .45s ease-out .65s both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* frosted glass (CSS only, no library) */
+.scr[id^=intro]{background-image:radial-gradient(circle at 20% 15%,#e8c49a88,transparent 45%),radial-gradient(circle at 85% 70%,#c58a5a77,transparent 50%)}
+.scr[id^=intro] .rz{margin:18px 20px 0;padding:22px 18px!important;border-radius:26px;background:rgba(255,250,242,.55);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 26px rgba(60,30,10,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+.sheet{background:rgba(255,252,247,.74);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(255,255,255,.7)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sheet{background:#fff}.scr[id^=intro] .rz{background:#fffaf2}}
+
+/* v2 home-feel look: warm wood gradient, drawn room elements, light animation. CSS only. */
+.top{position:relative;overflow:hidden;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2060%22%20fill%3D%22none%22%20stroke%3D%22%23ffe9cf%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%2212%22%20width%3D%2226%22%20height%3D%2234%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M21%2012v34M8%2029h26%22/%3E%3Cpath%20d%3D%22M120%2050v-8a6%206%200%200%201%206-6h40a6%206%200%200%201%206%206v8z%22/%3E%3Crect%20x%3D%22114%22%20y%3D%2238%22%20width%3D%2210%22%20height%3D%2212%22%20rx%3D%224%22/%3E%3Crect%20x%3D%22168%22%20y%3D%2238%22%20width%3D%2210%22%20height%3D%2212%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M190%2050V18M184%2050h12M184%2018l6-8%206%208z%22/%3E%3C/svg%3E") right 6px bottom -6px/96px auto no-repeat,repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.09) 46px 47px,rgba(255,255,255,.05) 47px 48px),linear-gradient(135deg,#94603a 0%,#744325 55%,#563019 100%)}
+.top>*{position:relative;z-index:1}
+.top:after{content:"";position:absolute;top:-40%;bottom:-40%;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,236,200,.22),transparent);transform:skewX(-20deg);animation:sunsweep 9s ease-in-out infinite;z-index:0}
+@keyframes sunsweep{0%,60%{left:-80px}100%{left:110%}}
+.btn:not(.g):not(.r){background:linear-gradient(180deg,#8b5733,#6c3e22);box-shadow:0 2px 6px rgba(80,40,15,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.scr:not([id^=intro]):not(#home):not(#lang){background-image:repeating-linear-gradient(90deg,transparent 0 58px,rgba(122,74,43,.035) 58px 60px),linear-gradient(180deg,#fbf6ee,#f6ead9)}
+.scr[id^=intro]{position:absolute;background-image:radial-gradient(circle at 18% 12%,rgba(240,205,160,.75),transparent 46%),radial-gradient(circle at 85% 72%,rgba(197,138,90,.45),transparent 52%),linear-gradient(180deg,#fbf3e6 0%,#f1dcc0 62%,#dcb98f 100%)}
+.scr[id^=intro]:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%20830%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%20fill%3D%22none%22%20stroke%3D%22%235a3319%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.42%22%3E%0A%3Cg%3E%3Crect%20x%3D%22262%22%20y%3D%2270%22%20width%3D%2290%22%20height%3D%22120%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M307%2070v120M262%20130h90%22/%3E%3C/g%3E%0A%3Cg%3E%3Crect%20x%3D%2230%22%20y%3D%2292%22%20width%3D%2252%22%20height%3D%2264%22%20rx%3D%222%22/%3E%3Crect%20x%3D%2238%22%20y%3D%22100%22%20width%3D%2236%22%20height%3D%2248%22/%3E%3Cpath%20d%3D%22M38%20140l12-14%209%209%207-8%208%2013%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%280%2C0%29%22%3E%3Cpath%20d%3D%22M0%20640h390%22/%3E%3Cpath%20d%3D%22M0%20650h390%22%20opacity%3D%22.5%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28-26%2C0%29%22%3E%3Cpath%20d%3D%22M28%20700v-34a14%2014%200%200%201%2014-14h120a14%2014%200%200%201%2014%2014v34%22/%3E%3Crect%20x%3D%2218%22%20y%3D%22676%22%20width%3D%2226%22%20height%3D%2254%22%20rx%3D%229%22/%3E%3Crect%20x%3D%22160%22%20y%3D%22676%22%20width%3D%2226%22%20height%3D%2254%22%20rx%3D%229%22/%3E%3Cpath%20d%3D%22M40%20704h124v26H40z%22/%3E%3Cpath%20d%3D%22M52%20730v14M152%20730v14%22/%3E%3C/g%3E%0A%3Cg%3E%3Cpath%20d%3D%22M300%20744V620%22/%3E%3Cpath%20d%3D%22M276%20744h48%22/%3E%3Cpath%20d%3D%22M280%20620l20-26%2020%2026z%22/%3E%3C/g%3E%0A%3Cg%3E%3Cpath%20d%3D%22M222%20744v-30h36v30z%22/%3E%3Cpath%20d%3D%22M240%20714c-12-12-22-4-20-20%2012%202%2018%208%2020%2020%202-12%208-18%2020-20%202%2016-8%208-20%2020z%22/%3E%3C/g%3E%0A%3Cg%3E%3Ccircle%20cx%3D%22352%22%20cy%3D%22612%22%20r%3D%220%22/%3E%3C/g%3E%0A%3C/svg%3E") center bottom/cover no-repeat;pointer-events:none;z-index:0}
+.scr[id^=intro]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20stroke%3D%22%235a3319%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M0%200h390M0%2036h390M0%2074h390M0%20112h390M0%20150h390%22/%3E%3Cpath%20d%3D%22M60%200v36M200%200v36M330%200v36M20%2036v38M140%2036v38M270%2036v38M100%2074v38M230%2074v38M350%2074v38M50%20112v38M180%20112v38M310%20112v38%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(180deg,rgba(150,98,58,.0),rgba(150,98,58,.22));pointer-events:none;z-index:0}
+.scr[id^=intro]>*:not(.beam):not(.glow){position:relative;z-index:1}
+.glow{position:absolute;left:225px;bottom:70px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),transparent 65%);animation:lampglow 4.5s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes lampglow{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+.beam{position:absolute;left:230px;top:70px;width:110px;height:340px;background:linear-gradient(180deg,rgba(255,236,190,.38),transparent);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);animation:beam 7s ease-in-out infinite;pointer-events:none;z-index:0;transform-origin:top}
+@keyframes beam{0%,100%{opacity:.35}50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.top:after,.glow,.beam{animation:none}}
+</style></head><body>
+<div id="app">
+<div class="toast" id="toast"></div>
+
+<!-- INTRO -->
+<section class="scr" id="intro1"><i class="beam"></i><i class="glow"></i><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
+<div class="hero"><i class="puff"></i><i class="puff p2"></i><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30L32 8l26 22"/><path d="M12 27v27h40V27"/><rect x="26" y="36" width="12" height="18" rx="6"/><rect x="16" y="32" width="7" height="7"/><path d="M44 18v-8h5v13"/></svg></div>
+<div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Rent a home. Free.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">No fees, no subscriptions.</p></div>
+<div style="flex:1"></div><div class="dots"><i class="on"></i><i></i><i></i></div><button class="btn pp" onclick="go('intro2')">Next</button><div style="height:20px"></div></section>
+
+<section class="scr" id="intro2"><i class="beam"></i><i class="glow"></i><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
+<div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="8" width="32" height="48" rx="3"/><path d="M22 14h20v14H22z"/><circle cx="40" cy="38" r="1.6" fill="#2e1d12"/><path d="M8 56h48"/><circle cx="52" cy="22" r="5"/><path d="M52 27v14m0-4h4m-4 6h3"/></svg></div>
+<div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">No brokers.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">Owners post their own homes. Tenants can report brokers. A person reviews reported accounts, and removes them if confirmed.</p></div>
+<div style="flex:1"></div><div class="dots"><i></i><i class="on"></i><i></i></div><button class="btn pp" onclick="go('intro3')">Next</button><div style="height:20px"></div></section>
+
+<section class="scr" id="intro3"><i class="beam"></i><i class="glow"></i><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go(langDone?'home':'lang')">Skip</div>
+<div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 28L32 8l26 20"/><rect x="14" y="28" width="36" height="26" rx="3"/><rect x="26" y="38" width="12" height="10" rx="2"/><path d="M28 38v-3a4 4 0 018 0v3"/></svg></div>
+<div class="rz" style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Chat stays private.</h1><p class="sub rz2" style="font-size:15px;margin-top:12px">Talk to owners inside the app. Your phone number is shared only if you both choose to.</p></div>
+<div style="flex:1"></div><div class="dots"><i></i><i></i><i class="on"></i></div><button class="btn pp" onclick="go(langDone?'home':'lang')">Get started</button><div style="height:20px"></div></section>
+
+<!-- LANGUAGE -->
+<section class="scr" id="lang"><div class="top"><div><h1>Choose your language</h1><p>You can change it any time in Me</p></div></div>
+<div id="langs" style="padding:8px 0"></div><div class="note">Demo: only the intro cards change language. Draft translations, to be checked by native speakers.</div></section>
+
+<!-- HOME -->
+<section class="scr" id="home"><div class="ribbon">DEMO. Sample data only.</div>
+<div class="map" id="map"><div class="search">Search area, e.g. Mathigiri</div></div>
+<div class="sheet" id="card"><div class="grab"></div><div style="display:flex;gap:10px"><div class="thumb"></div><div style="flex:1"><span class="pill">Live photo badge</span><span class="pill">Still vacant</span><h3 id="cT" style="font-size:16px;margin-top:3px"></h3><div id="cP" style="font-size:17px;font-weight:700;color:var(--pri)"></div><div class="sub" id="cS"></div><div class="sub" style="font-size:11px;margin-top:3px">Badge: owner took live photos in the app. It does not prove ownership.</div></div></div>
+<div class="row" style="margin:12px 0 0"><button class="btn sm" onclick="askOpen()">Ask the owner</button><button class="btn sm g" onclick="go('profile')">Owner profile</button></div></div>
+<div class="nav"><button class="on">Map</button><button onclick="toast('Demo: list view not built')">List</button><button onclick="go('post')">Post</button><button onclick="go('chat')">Chats</button><button onclick="go('me')">Me</button></div></section>
+
+<!-- ASK SHEET (on its own screen over a dim map) -->
+<section class="scr" id="ask" style="background:#2e1d12bb"><div style="flex:1" onclick="go('home')"></div>
+<div style="background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 20px"><div class="grab"></div><b style="font-size:16px">Ask the owner</b><div class="sub" style="margin-bottom:8px">No phone numbers shared. The owner decides whether to reply.</div>
+<div id="q"><span class="chip on" onclick="pick(this)">Is it still vacant?</span><span class="chip" onclick="pick(this)">Can I visit?</span><span class="chip" onclick="pick(this)">Rent negotiable?</span></div>
+<input class="in" style="width:100%;margin:6px 0" placeholder="Short note (optional)">
+<div class="soft" style="margin:6px 0"><b>Owner will see your card</b><br>Google-verified, family, moving in 15 days<br><span style="color:var(--mut)">No name, email or photo shown</span></div>
+<button class="btn" style="width:100%;margin:10px 0 4px" onclick="needSignin()">Send request</button><div class="note" style="text-align:center">Owner usually replies in about 3 hours. Reply arrives in Chats.</div></div></section>
+
+<!-- SIGN IN -->
+<section class="scr" id="signin" style="background:#fff"><div style="text-align:center;padding:70px 24px 0"><svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#7a4a2b" stroke-width="2.6" stroke-linejoin="round"><path d="M6 30L32 8l26 22"/><path d="M12 27v27h40V27"/><rect x="26" y="36" width="12" height="18" rx="6"/></svg><h1 style="font-size:26px;margin-top:8px">Sign in to continue</h1><p class="sub" style="font-size:14px;margin-top:8px">Needed only to contact an owner or post.</p></div>
+<div style="margin-top:30px"><label class="card" style="display:block;font-size:14px"><input type="checkbox" id="c18"> &nbsp;I am 18 years or older</label><label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cTerms"> &nbsp;I agree to the Terms and Privacy notice</label></div>
+<button class="btn" onclick="fakeSignin()">Continue with Google (demo, no real sign-in)</button><div class="note" style="text-align:center">Under 18? You cannot use Rent House.</div><button class="btn g" onclick="go('home')">Back to map</button></section>
+
+<!-- CHAT -->
+<section class="scr" id="chat"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>2BHK, Mathigiri</h1><p>Chat with owner</p></div></div>
+<div class="warn" style="margin:0;border-radius:0">Chat stays in the app. Do not share phone numbers. Report anyone who asks for money or a broker fee.</div>
+<div style="flex:1;overflow-y:auto;padding:6px 0" id="msgs"><div class="msg me">Is it still vacant?</div><div class="msg ow">Yes, vacant. You can visit this weekend.</div></div>
+<div id="visitBox"><div style="padding:0 14px"><span class="chip" onclick="confirmVisit()">Confirm visit Saturday 11 AM</span><span class="chip" onclick="go('report')">Report</span></div></div>
+<div class="bar"><input class="in" id="mi" placeholder="Type a message"><button onclick="sendMsg()">Send</button></div></section>
+
+<!-- SHARE NUMBER -->
+<section class="scr" id="share" style="background:#2e1d12bb"><div style="flex:1" onclick="go('chat')"></div>
+<div style="background:#fff;border-radius:18px 18px 0 0;padding:14px 14px 20px"><div class="grab"></div><b style="font-size:16px">Share my number?</b><div class="sub" style="margin:6px 0">Available after a confirmed visit. Your number is sent only if you tap, and the owner's number only if they tap too.</div>
+<div class="warn" style="margin:8px 0">Never pay money or a broker fee before seeing the home. Report anyone who asks.</div>
+<button class="btn" style="width:100%;margin:8px 0" onclick="toast('Demo: waiting for owner to also share');go('chat')">Share my number</button><button class="btn g" style="width:100%;margin:0" onclick="go('chat')">Not now</button><div class="note" style="text-align:center">Limited to 3 shares per day. <a class="l" onclick="go('report')">Report this owner</a></div></div></section>
+
+<!-- REPORT -->
+<section class="scr" id="report"><div class="top"><button class="back" onclick="go('chat')">&#8592;</button><div><h1>Report this owner</h1><p>Your report is private</p></div></div>
+<div class="lbl">What happened?</div><div class="chips" id="rr"><span class="chip on" onclick="pickOne(this)">Asked for a broker fee</span><span class="chip" onclick="pickOne(this)">Asked for money before visit</span><span class="chip" onclick="pickOne(this)">Is a broker</span><span class="chip" onclick="pickOne(this)">Fake or wrong listing</span><span class="chip" onclick="pickOne(this)">Rude or unsafe</span><span class="chip" onclick="pickOne(this)">Other</span></div>
+<div class="lbl">Details (optional)</div><textarea class="in" style="height:80px" placeholder="Tell us what they said. Do not paste phone numbers."></textarea>
+<div class="note">Our team reviews every report. Reports alone do not ban anyone. Reporting falsely can get your own account suspended.</div>
+<button class="btn" onclick="toast('Report sent (demo)');go('chat')">Send report</button></section>
+
+<!-- RATE -->
+<section class="scr" id="rate"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Rate this owner</h1><p>2BHK, Mathigiri. Visit confirmed</p></div></div>
+<div style="text-align:center;margin-top:18px" id="stars"></div><div class="sub" style="text-align:center">Only visited tenants can rate.</div>
+<div class="lbl">What was true?</div><div class="chips"><span class="chip on" onclick="pick(this)">Listing matched</span><span class="chip on" onclick="pick(this)">No broker fee</span><span class="chip" onclick="pick(this)">Replied fast</span><span class="chip" onclick="pick(this)">Polite</span><span class="chip" onclick="pick(this)">Fee or money asked</span></div>
+<textarea class="in" style="height:70px" placeholder="Comment (optional). No phone numbers or names."></textarea>
+<div class="note">The owner can reply once. Fake or abusive reviews can be reported. Good ratings rank listings higher.</div>
+<button class="btn" onclick="toast('Thanks, rating saved (demo)');go('profile')">Submit rating</button></section>
+
+<!-- PROFILE -->
+<section class="scr" id="profile"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Owner profile</h1><p>Member since Nov 2026</p></div></div>
+<div class="card"><b style="font-size:16px">Owner, Mathigiri</b><div style="margin:4px 0"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <b>4.6</b> <span class="sub">(12 visited tenants)</span></div><span class="pill">Live photo badge</span><span class="pill">Replies in about 3h</span></div>
+<div class="lbl">Reviews</div>
+<div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span class="sub">Verified tenant, Nov 28</span><div style="font-size:14px;margin-top:4px">Home was as listed. No fee asked.</div><div class="soft" style="margin:8px 0 0"><b>Owner reply:</b> Thank you!</div><div class="sub" style="margin-top:6px"><a class="l" onclick="toast('Review reported (demo)')">Report this review</a></div></div>
+<div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <span class="sub">Priya, Nov 20</span><div style="font-size:14px;margin-top:4px">Good owner, a bit far from the bus stop.</div></div>
+<button class="btn g" onclick="go('rate')">Rate this owner</button></section>
+
+<!-- POST -->
+<section class="scr" id="post"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Post a listing</h1><p>Free, always. About 2 minutes.</p></div></div>
+<div class="lbl">Photos (min 3)</div><div class="in" onclick="toast('Demo: gallery picker')">Add from gallery</div>
+<div class="note">Gallery photos are fine. <b>Take live photos in the app at the home for the stronger badge.</b> Gallery photos get the basic badge. No photos from the app means no badge yet. Reused photos are flagged. A badge does not prove ownership.</div>
+<div class="lbl">City</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Hosur</span><span class="chip" onclick="pickOne(this)">Bangalore</span></div>
+<div class="lbl">Area and type</div><input class="in" value="Mathigiri, 2BHK">
+<div class="lbl">Rent and deposit</div><input class="in" value="9,500 / 30,000">
+<div class="lbl">Suited for</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Family</span><span class="chip" onclick="pickOne(this)">Bachelors</span><span class="chip" onclick="pickOne(this)">Any</span></div>
+<label class="card" style="display:block;font-size:14px"><input type="checkbox" checked> &nbsp;I confirm I am the owner, not a broker</label>
+<div class="note">Every week we ask "Still vacant?". One tap keeps the listing live. No reply, it hides.</div>
+<div class="lbl">Get requests</div><div class="chips"><span class="chip on" onclick="pick(this)">In-app</span><span class="chip on" onclick="pick(this)">Phone notification</span><span class="chip" onclick="pick(this)">Telegram</span></div>
+<button class="btn" onclick="toast('Published with no badge yet (demo)');go('verify')">Publish listing</button></section>
+
+<!-- VERIFY -->
+<section class="scr" id="verify"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Get a photo badge</h1><p>Optional. Posting works without it.</p></div></div>
+<div class="card"><span class="pill o">No badge yet</span><div class="sub">Add photos of the home. Live photos taken in the app camera give the stronger "Live photo badge" and rank higher. Gallery photos give the basic "Gallery photo badge". We record the upload time. That is not proof of when or where a photo was taken. Neither badge proves you own the home.</div></div>
+<div class="soft">Before we check your photos: we collect photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
+<label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cons"> &nbsp;I agree to this check</label>
+<div class="cam" id="cam">Camera (demo)<b id="camL">Front of home</b></div>
+<div class="chips" id="camc"><span class="chip">Front of home</span><span class="chip">Living room</span><span class="chip">Kitchen</span></div>
+<button class="btn" onclick="takePhoto()">Take live photo (stronger badge)</button><button class="btn g" style="margin-top:0" onclick="takePhoto()">Upload from gallery (basic badge)</button><button class="btn g" style="margin-top:0" onclick="go('home')">Do it later</button></section>
+
+<!-- OWNER SIDE: tenant request + report tenant -->
+<section class="scr" id="ownerchat"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Tenant request</h1><p>Owner view. 2BHK, Mathigiri</p></div></div>
+<div class="card"><b>Tenant card</b><div class="sub" style="margin:3px 0">Google-verified, family, moving in 15 days</div><div class="sub">No name, email or photo shown</div><div class="sub" style="margin-top:6px"><a class="l" onclick="go('reportT')">Report this tenant</a></div></div>
+<div class="warn" id="flagNote" style="background:#f9d9d3;color:#6b1d12">Flagged for review: this tenant pinged 14 owners in 10 minutes. (Demo note. In the real app this is detected automatically and the tenant is limited until reviewed.)</div>
+<div class="msg ow" style="margin:6px 14px">Hello, is the home still vacant? Can we visit Saturday?</div>
+<div class="msg ow" style="margin:6px 14px">Hi, can you send your number so we talk on call?</div>
+<div style="padding:0 14px;margin-top:8px"><span class="chip" onclick="toast('Demo: reply sent')">Reply</span><span class="chip" onclick="go('reportT')">Report</span></div></section>
+
+<section class="scr" id="reportT"><div class="top"><button class="back" onclick="go('ownerchat')">&#8592;</button><div><h1>Report this tenant</h1><p>Your report is private</p></div></div>
+<div class="lbl">What happened?</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Broker behaviour</span><span class="chip" onclick="pickOne(this)">Asked for my number in chat</span><span class="chip" onclick="pickOne(this)">Messaging many owners</span><span class="chip" onclick="pickOne(this)">Rude or unsafe</span><span class="chip" onclick="pickOne(this)">Other</span></div>
+<div class="lbl">Details (optional)</div><textarea class="in" style="height:80px" placeholder="Tell us what they said. Do not paste phone numbers."></textarea>
+<div class="note">Our team reviews every report. A confirmed report bans the account, the same as a fake-owner report. Reporting falsely can get your own account suspended.</div>
+<button class="btn" onclick="toast('Report sent (demo)');go('ownerchat')">Send report</button></section>
+
+<!-- ME -->
+<section class="scr" id="me"><div class="top"><div><h1>Me</h1><p>Demo user</p></div></div>
+<button class="menu" onclick="go('verify')">Get verified (live photos)</button>
+<button class="menu" onclick="go('rate')">Rate an owner</button>
+<button class="menu" onclick="go('ownerchat')">Owner view: tenant request (demo)</button>
+<button class="menu" onclick="go('invite')">Invite a friend</button>
+<button class="menu" onclick="go('griev')">Grievance and contact</button>
+<button class="menu" onclick="go('appeal')">Appeal a ban</button>
+<button class="menu" onclick="go('del')" style="color:var(--red)">Delete my account and data</button>
+<button class="menu" onclick="go('intro1')">Replay intro</button>
+<div class="nav" style="margin-top:auto"><button onclick="go('home')">Map</button><button onclick="toast('Demo: list view not built')">List</button><button onclick="go('post')">Post</button><button onclick="go('chat')">Chats</button><button class="on">Me</button></div></section>
+
+<section class="scr" id="invite"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Invite a friend</h1><p>Free. Link only.</p></div></div>
+<div class="card"><b>Know an owner with a vacant home?</b><div class="sub">Owners invite owners, tenants invite tenants.</div><div class="in" style="margin:10px 0 0;width:100%">renthouse.example/i/ab12cd (sample)</div></div>
+<button class="btn" onclick="toast('Demo: share sheet would open')">Share link</button>
+<div class="note">Counts once the friend signs in and uses the app. No phone contacts are read. Thank-you badge only, no cash.</div></section>
+
+<section class="scr" id="griev"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Grievance and contact</h1></div></div>
+<div class="card" style="line-height:1.7;font-size:14px"><b>Grievance Officer</b><br>Name: [name] (placeholder)<br>Email: [grievance email] (placeholder)<br>Reply time: within [7 days] (placeholder)</div>
+<div class="card"><b style="font-size:14px">You can ask us to</b><div class="sub">Show or correct your data. Delete your data. Withdraw consent. Review a ban or a removed review.</div></div></section>
+
+<section class="scr" id="appeal"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Appeal a ban</h1><p>One review</p></div></div>
+<div class="card"><b>Removed for broker activity</b><div class="sub">A person made this decision after review. No phone numbers are shown or published.</div></div>
+<div class="lbl">Your side</div><textarea class="in" style="height:100px" placeholder="Explain why this was a mistake."></textarea>
+<div class="note">We reply by email within [7 days] (placeholder).</div><button class="btn" onclick="toast('Appeal sent (demo)');go('me')">Send appeal</button></section>
+
+<section class="scr" id="del"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Delete my account</h1></div></div>
+<div class="card"><b>This will remove</b><div class="sub">Your profile and sign-in, your listings and chats, your verification photos.</div></div>
+<div class="card"><b style="font-size:13px">What may stay</b><div class="sub">One-way codes used to block banned accounts and photos, only if you were removed for broker activity. Ratings you wrote may stay without your name.</div></div>
+<input class="in" id="delIn" placeholder="Type DELETE to confirm">
+<button class="btn r" onclick="doDel()">Delete my account and data</button><button class="btn g" style="margin-top:0" onclick="go('me')">Keep my account</button></section>
+</div>
+
+<script>
+/* DRAFT TRANSLATIONS: machine-quality drafts, to be checked by native speakers before any real use. */
+var TR={
+en:{t:['Rent a home. Free.','No brokers.','Chat stays private.'],s:['No fees, no subscriptions.','Owners post their own homes. Tenants can report brokers. A person reviews reported accounts, and removes them if confirmed.','Talk to owners inside the app. Your phone number is shared only if you both choose to share it.'],n:'Next',g:'Get started',k:'Skip'},
+ta:{t:['வாடகைக்கு வீடு. இலவசம்.','தரகர்கள் இல்லை.','உங்கள் உரையாடல் தனிப்பட்டது.'],s:['கட்டணம் இல்லை, சந்தா இல்லை.','உரிமையாளர்கள் தங்கள் வீடுகளைத் தாங்களே பதிவிடுகிறார்கள். வாடகைதாரர்கள் தரகர்கள் குறித்துப் புகார் செய்யலாம். புகார் செய்யப்பட்ட கணக்குகள் ஒருவரால் சரிபார்க்கப்படும்; உறுதியானால் நீக்கப்படும்.','செயலிக்குள்ளேயே உரிமையாளர்களிடம் பேசுங்கள். நீங்கள் இருவரும் விரும்பினால் மட்டுமே உங்கள் மொபைல் எண் பகிரப்படும்.'],n:'அடுத்து',g:'தொடங்குங்கள்',k:'தவிர்க்கவும்'},
+kn:{t:['ಮನೆ ಬಾಡಿಗೆಗೆ. ಉಚಿತ.','ದಲ್ಲಾಳಿಗಳಿಲ್ಲ.','ನಿಮ್ಮ ಚಾಟ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.'],s:['ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ, ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ.','ಮಾಲೀಕರು ತಮ್ಮ ಮನೆಗಳನ್ನು ತಾವೇ ಪೋಸ್ಟ್ ಮಾಡುತ್ತಾರೆ. ಬಾಡಿಗೆದಾರರು ದಲ್ಲಾಳಿಗಳ ಬಗ್ಗೆ ದೂರು ನೀಡಬಹುದು. ದೂರು ಬಂದ ಖಾತೆಗಳನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿ ಪರಿಶೀಲಿಸುತ್ತಾರೆ; ಖಚಿತವಾದರೆ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.','ಆ್ಯಪ್ ಒಳಗೇ ಮಾಲೀಕರೊಂದಿಗೆ ಮಾತನಾಡಿ. ನೀವಿಬ್ಬರೂ ಬಯಸಿದರೆ ಮಾತ್ರ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.'],n:'ಮುಂದೆ',g:'ಪ್ರಾರಂಭಿಸಿ',k:'ಬಿಟ್ಟುಬಿಡಿ'},
+ml:{t:['വീട് വാടകയ്ക്ക്. സൗജന്യം.','ബ്രോക്കർമാരില്ല.','നിങ്ങളുടെ ചാറ്റ് സ്വകാര്യമാണ്.'],s:['ഫീസില്ല, സബ്സ്ക്രിപ്ഷനില്ല.','ഉടമകൾ അവരുടെ വീടുകൾ അവർ തന്നെ പോസ്റ്റ് ചെയ്യുന്നു. വാടകക്കാർക്ക് ബ്രോക്കർമാരെ റിപ്പോർട്ട് ചെയ്യാം. റിപ്പോർട്ട് ചെയ്ത അക്കൗണ്ടുകൾ ഒരാൾ പരിശോധിക്കും; സ്ഥിരീകരിച്ചാൽ നീക്കം ചെയ്യും.','ആപ്പിനുള്ളിൽ തന്നെ ഉടമകളോട് സംസാരിക്കാം. നിങ്ങൾ ഇരുവരും ആഗ്രഹിച്ചാൽ മാത്രമേ നിങ്ങളുടെ ഫോൺ നമ്പർ പങ്കിടുകയുള്ളൂ.'],n:'അടുത്തത്',g:'തുടങ്ങാം',k:'ഒഴിവാക്കുക'},
+te:{t:['ఇల్లు అద్దెకు. ఉచితం.','బ్రోకర్లు లేరు.','చాట్ ప్రైవేట్‌గా ఉంటుంది.'],s:['ఫీజులు లేవు, సబ్‌స్క్రిప్షన్ లేదు.','యజమానులు తమ ఇళ్లను తామే పోస్ట్ చేస్తారు. అద్దెదారులు బ్రోకర్ల గురించి రిపోర్ట్ చేయవచ్చు. రిపోర్ట్ వచ్చిన ఖాతాలను ఒక వ్యక్తి పరిశీలిస్తారు; నిర్ధారణ అయితే తొలగిస్తాం.','యాప్ లోపలే యజమానులతో మాట్లాడండి. మీరిద్దరూ ఒప్పుకుంటేనే మీ ఫోన్ నంబర్ షేర్ అవుతుంది.'],n:'తదుపరి',g:'ప్రారంభించండి',k:'దాటవేయండి'},
+hi:{t:['किराए पर घर। मुफ़्त।','कोई ब्रोकर नहीं।','आपकी चैट निजी रहती है।'],s:['कोई शुल्क नहीं, कोई सब्सक्रिप्शन नहीं।','मालिक अपने घर खुद पोस्ट करते हैं। किरायेदार ब्रोकर की शिकायत कर सकते हैं। शिकायत वाले खातों की जाँच कोई व्यक्ति करता है, और पुष्टि होने पर उन्हें हटा दिया जाता है।','ऐप के अंदर ही मालिकों से बात करें। आपका फ़ोन नंबर तभी साझा होता है जब आप दोनों चाहें।'],n:'आगे',g:'शुरू करें',k:'छोड़ें'}};
+var LK=['en','ta','kn','ml','te','hi'],langDone=false;
+function applyLang(code){var d=TR[code];document.documentElement.lang=code;[1,2,3].forEach(function(i){var s=$('intro'+i);s.querySelector('h1').textContent=d.t[i-1];s.querySelector('p.sub').textContent=d.s[i-1];s.querySelector('.btn.pp').textContent=(i===3?d.g:d.n);s.firstElementChild.textContent=d.k})}
+
+var $=function(i){return document.getElementById(i)};
+var cur='intro1',signed=false,photos=0;
+var ORD=['intro1','intro2','intro3','lang'];function go(id){var a=ORD.indexOf(cur),b=ORD.indexOf(id);document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on','fwd','bck')});var e=$(id);e.classList.add('on');if(b>=0&&a>=0)e.classList.add(b>=a?'fwd':'bck');cur=id;if(id==='home')showHome();}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2200)}
+function pick(el){el.classList.toggle('on')}
+function pickOne(el){[].forEach.call(el.parentNode.children,function(c){c.classList.remove('on')});el.classList.add('on')}
+var L=[['English','English'],['தமிழ்','Tamil'],['ಕನ್ನಡ','Kannada'],['മലയാളം','Malayalam'],['తెలుగు','Telugu'],['हिन्दी','Hindi']];
+$('langs').innerHTML=L.map(function(l,i){return '<div class="card" style="font-size:17px;display:flex;justify-content:space-between;padding:15px" onclick="chooseLang('+i+')"><span>'+l[0]+'</span><span class="sub">'+l[1]+'</span></div>'}).join('');
+function chooseLang(i){applyLang(LK[i]);langDone=true;if(i===0){toast('Language: English');go('home')}else{toast(L[i][1]+': intro shown in this language (draft translation)');go('intro1')}}
+var homes=[{t:'2BHK, Mathigiri',p:'Rs 9,500 /mo',s:'Family, 2nd floor, 1.2 km',x:200,y:240,l:'9,500'},{t:'1BHK, Bagalur Rd',p:'Rs 5,500 /mo',s:'Bachelors ok, 0.8 km',x:290,y:170,l:'5.5k'},{t:'2BHK, Hosur Rd',p:'Rs 12,000 /mo',s:'Family, 3rd floor, 2.4 km',x:105,y:320,l:'12k'},{t:'1BHK, SIPCOT',p:'Rs 7,000 /mo',s:'Any, 1.9 km',x:250,y:380,l:'7k'},{t:'2BHK, Whitefield',p:'Rs 9,500 /mo',s:'Family, 4.0 km',x:90,y:140,l:'9.5k'}];
+var sel=0;
+function showHome(){var m=$('map');m.querySelectorAll('.pin').forEach(function(p){p.remove()});homes.forEach(function(h,i){var d=document.createElement('div');d.className='pin'+(i===sel&&$('card').classList.contains('up')?' sel':'');d.style.left=h.x+'px';d.style.top=h.y+'px';d.textContent=h.l;d.onclick=function(){sel=i;openCard()};m.appendChild(d)})}
+function openCard(){var h=homes[sel];$('cT').textContent=h.t;$('cP').textContent=h.p;$('cS').textContent=h.s;$('card').classList.add('up');showHome()}
+function askOpen(){go('ask')}
+function needSignin(){if(!signed){go('signin')}else{toast('Request sent (demo)');go('chat')}}
+function fakeSignin(){if(!$('c18').checked||!$('cTerms').checked){toast('Please tick both boxes');return}signed=true;toast('Signed in as demo user');go('chat')}
+function sendMsg(){var v=$('mi').value.trim();if(!v)return;if(/\d{6,}|\d{3}[\s-]\d{3}[\s-]\d{3,}|call me/i.test(v)){toast('Phone numbers are not allowed in chat');return}var d=document.createElement('div');d.className='msg me';d.textContent=v;$('msgs').appendChild(d);$('mi').value='';var m=$('msgs');m.scrollTop=m.scrollHeight}
+function confirmVisit(){var d=document.createElement('div');d.className='msg me';d.textContent='Visit confirmed for Saturday 11 AM';$('msgs').appendChild(d);var e=document.createElement('div');e.className='msg ow';e.textContent='See you then. Exact address shown on the map after the visit is confirmed.';$('msgs').appendChild(e);$('visitBox').innerHTML='<div style="padding:0 14px"><span class="chip on" onclick="go(\'share\')">Share my number</span><span class="chip" onclick="go(\'rate\')">Rate owner</span><span class="chip" onclick="go(\'report\')">Report</span></div>'}
+var r=4;function drawStars(){$('stars').innerHTML=[1,2,3,4,5].map(function(i){return '<button class="star'+(i<=r?' on':'')+'" onclick="r='+i+';drawStars()">&#9733;</button>'}).join('')}drawStars();
+function takePhoto(){if(!$('cons').checked){toast('Please tick the consent box first');return}photos++;var names=['Front of home','Living room','Kitchen'];var cs=$('camc').children;if(cs[photos-1])cs[photos-1].classList.add('on');$('camL').textContent=names[photos]||'All done';if(photos>=3){toast('Submitted. In review (demo)');photos=0;[].forEach.call(cs,function(c){c.classList.remove('on')});setTimeout(function(){go('home')},900)}else toast('Photo '+photos+' of 3 saved (demo)')}
+function doDel(){if($('delIn').value.trim()!=='DELETE'){toast('Type DELETE to confirm');return}signed=false;toast('Account deleted (demo)');go('intro1')}
+
+/* swipe between intro cards */
+(function(){var order=['intro1','intro2','intro3'],sx=null,sy=null;
+function start(x,y){sx=x;sy=y}
+function end(x,y){if(sx===null)return;var dx=x-sx,dy=y-sy;sx=null;var i=order.indexOf(cur);if(i<0||Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
+ if(dx<0){go(i<2?order[i+1]:(langDone?'home':'lang'))}else if(i>0){go(order[i-1])}}
+order.forEach(function(id){var el=$(id);
+ el.addEventListener('touchstart',function(e){start(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+ el.addEventListener('touchend',function(e){var c=e.changedTouches[0];end(c.clientX,c.clientY)},{passive:true});
+ el.addEventListener('mousedown',function(e){start(e.clientX,e.clientY)});
+ el.addEventListener('mouseup',function(e){end(e.clientX,e.clientY)});});
+window.__swipe=function(d){start(200,300);end(200+d,300)};
+})();
+go('intro1');
+</script></body></html>
