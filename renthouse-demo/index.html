@@ -83,6 +83,12 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 .scr.on .rz2{animation:rise .6s ease-out .45s both}
 .scr.on .btn.pp{animation:pop .45s ease-out .65s both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* frosted glass (CSS only, no library) */
+.scr[id^=intro]{background-image:radial-gradient(circle at 20% 15%,#e8c49a88,transparent 45%),radial-gradient(circle at 85% 70%,#c58a5a77,transparent 50%)}
+.scr[id^=intro] .rz{margin:18px 20px 0;padding:22px 18px!important;border-radius:26px;background:rgba(255,250,242,.55);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 26px rgba(60,30,10,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+.sheet{background:rgba(255,252,247,.74);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-top:1px solid rgba(255,255,255,.7)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sheet{background:#fff}.scr[id^=intro] .rz{background:#fffaf2}}
 </style></head><body>
 <div id="app">
 <div class="toast" id="toast"></div>
@@ -178,12 +184,12 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 
 <!-- VERIFY -->
 <section class="scr" id="verify"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Get verified</h1><p>Optional. Posting works without it.</p></div></div>
-<div class="card"><span class="pill o">Not verified yet</span><div class="sub">Your listing shows this until you take live photos at the home. Verified owners get a badge and rank higher. Photos must be taken in the app camera at the home. The gallery is not allowed, and our server stamps the time.</div></div>
-<div class="soft">Before we verify you: we collect live photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
+<div class="card"><span class="pill o">Not verified yet</span><div class="sub">Your listing shows this until you add photos of the home. Live camera photos taken at the home give the stronger badge and rank higher. Gallery photos give the basic badge. Our server stamps the time on every upload.</div></div>
+<div class="soft">Before we verify you: we collect photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
 <label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cons"> &nbsp;I agree to this check</label>
 <div class="cam" id="cam">Camera (demo)<b id="camL">Front of home</b></div>
 <div class="chips" id="camc"><span class="chip">Front of home</span><span class="chip">Living room</span><span class="chip">Kitchen</span></div>
-<button class="btn" onclick="takePhoto()">Take photo</button><button class="btn g" style="margin-top:0" onclick="go('home')">Do it later</button></section>
+<button class="btn" onclick="takePhoto()">Take live photo (stronger badge)</button><button class="btn g" style="margin-top:0" onclick="takePhoto()">Upload from gallery (basic badge)</button><button class="btn g" style="margin-top:0" onclick="go('home')">Do it later</button></section>
 
 <!-- OWNER SIDE: tenant request + report tenant -->
 <section class="scr" id="ownerchat"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Tenant request</h1><p>Owner view. 2BHK, Mathigiri</p></div></div>
@@ -236,7 +242,7 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 /* DRAFT TRANSLATIONS: machine-quality drafts, to be checked by native speakers before any real use. */
 var TR={
 en:{t:['Rent a home. Free.','No brokers.','Chat stays private.'],s:['No fees, no subscriptions.','Owners post their own homes. Tenants can report brokers, and reported accounts are reviewed and removed.','Talk to owners inside the app. Your phone number is shared only if you both choose to.'],n:'Next',g:'Get started',k:'Skip'},
-ta:{t:['வீடு வாடகைக்கு. இலவசம்.','தரகர்கள் இல்லை.','அரட்டை தனிப்பட்டதாக இருக்கும்.'],s:['கட்டணம் இல்லை, சந்தா இல்லை.','உரிமையாளர்கள் தங்கள் வீடுகளை தாங்களே பதிவிடுகிறார்கள். வாடகைதாரர்கள் தரகர்களைப் புகார் செய்யலாம்; புகாரான கணக்குகள் ஆய்வு செய்யப்பட்டு நீக்கப்படும்.','செயலிக்குள்ளேயே உரிமையாளர்களிடம் பேசுங்கள். நீங்கள் இருவரும் விரும்பினால் மட்டுமே உங்கள் தொலைபேசி எண் பகிரப்படும்.'],n:'அடுத்து',g:'தொடங்குங்கள்',k:'தவிர்'},
+ta:{t:['வாடகைக்கு வீடு. இலவசம்.','தரகர்கள் இல்லை.','உங்கள் உரையாடல் தனிப்பட்டது.'],s:['கட்டணம் இல்லை, சந்தா இல்லை.','உரிமையாளர்கள் தங்கள் வீடுகளைத் தாங்களே பதிவிடுகிறார்கள். வாடகைதாரர்கள் தரகர்கள் குறித்துப் புகார் செய்யலாம்; புகார் செய்யப்பட்ட கணக்குகள் சரிபார்க்கப்பட்டு நீக்கப்படும்.','செயலிக்குள்ளேயே உரிமையாளர்களிடம் பேசுங்கள். நீங்கள் இருவரும் விரும்பினால் மட்டுமே உங்கள் மொபைல் எண் பகிரப்படும்.'],n:'அடுத்து',g:'தொடங்குங்கள்',k:'தவிர்க்கவும்'},
 kn:{t:['ಮನೆ ಬಾಡಿಗೆಗೆ. ಉಚಿತ.','ದಲ್ಲಾಳಿಗಳಿಲ್ಲ.','ಚಾಟ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.'],s:['ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ, ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ.','ಮಾಲೀಕರು ತಮ್ಮ ಮನೆಗಳನ್ನು ತಾವೇ ಪೋಸ್ಟ್ ಮಾಡುತ್ತಾರೆ. ಬಾಡಿಗೆದಾರರು ದಲ್ಲಾಳಿಗಳನ್ನು ವರದಿ ಮಾಡಬಹುದು; ವರದಿಯಾದ ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.','ಆ್ಯಪ್ ಒಳಗೇ ಮಾಲೀಕರೊಂದಿಗೆ ಮಾತನಾಡಿ. ನೀವಿಬ್ಬರೂ ಬಯಸಿದರೆ ಮಾತ್ರ ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಹಂಚಿಕೆಯಾಗುತ್ತದೆ.'],n:'ಮುಂದೆ',g:'ಪ್ರಾರಂಭಿಸಿ',k:'ಬಿಟ್ಟುಬಿಡಿ'},
 ml:{t:['വീട് വാടകയ്ക്ക്. സൗജന്യം.','ബ്രോക്കർമാരില്ല.','ചാറ്റ് സ്വകാര്യമായിരിക്കും.'],s:['ഫീസില്ല, സബ്സ്ക്രിപ്ഷനില്ല.','ഉടമകൾ സ്വന്തം വീടുകൾ സ്വയം പോസ്റ്റ് ചെയ്യുന്നു. വാടകക്കാർക്ക് ബ്രോക്കർമാരെ റിപ്പോർട്ട് ചെയ്യാം; റിപ്പോർട്ട് ചെയ്യപ്പെട്ട അക്കൗണ്ടുകൾ പരിശോധിച്ച് നീക്കം ചെയ്യും.','ആപ്പിനുള്ളിൽ തന്നെ ഉടമകളോട് സംസാരിക്കാം. നിങ്ങൾ ഇരുവരും ആഗ്രഹിച്ചാൽ മാത്രമേ നിങ്ങളുടെ ഫോൺ നമ്പർ പങ്കിടൂ.'],n:'അടുത്തത്',g:'തുടങ്ങാം',k:'ഒഴിവാക്കുക'},
 te:{t:['ఇల్లు అద్దెకు. ఉచితం.','బ్రోకర్లు లేరు.','చాట్ ప్రైవేట్‌గా ఉంటుంది.'],s:['ఫీజులు లేవు, సబ్‌స్క్రిప్షన్ లేదు.','యజమానులు తమ ఇళ్లను తామే పోస్ట్ చేస్తారు. అద్దెదారులు బ్రోకర్లను రిపోర్ట్ చేయవచ్చు; రిపోర్ట్ అయిన ఖాతాలను సమీక్షించి తొలగిస్తాం.','యాప్ లోపలే యజమానులతో మాట్లాడండి. మీరిద్దరూ ఒప్పుకుంటేనే మీ ఫోన్ నంబర్ షేర్ అవుతుంది.'],n:'తదుపరి',g:'ప్రారంభించండి',k:'దాటవేయి'},
