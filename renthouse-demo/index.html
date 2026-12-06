@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Rent House demo (sample data)</title>
+<style>
+:root{--pri:#7a4a2b;--pri2:#5f3820;--bg:#faf4ec;--txt:#2e1d12;--mut:#6b5648;--line:#dccbb8;--soft:#f5eadb;--pill:#f3e3d0;--pilltx:#6b3d1f;--tan1:#e4c9a8;--tan2:#c49a6c;--red:#a8281f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#d9cbb9;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--txt)}
+#app{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;background:var(--bg);overflow:hidden}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto}
+.scr.on{display:flex}
+.top{background:var(--pri);color:#fff;padding:16px 16px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.top h1{font-size:19px}.top p{font-size:12px;opacity:.9;margin-top:2px}
+.back{background:none;border:0;color:#fff;font-size:22px;padding:0 4px}
+.btn{display:block;width:calc(100% - 28px);margin:10px 14px;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700}
+.btn:active{background:var(--pri2)}
+.btn.g{background:#fff;color:var(--txt);border:1px solid var(--line)}
+.btn.r{background:var(--red)}
+.btn.sm{padding:10px;font-size:14px;margin:0}
+.card{background:#fff;border-radius:14px;margin:10px 14px;padding:12px;box-shadow:0 1px 4px #0002}
+.sub{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.note{font-size:12px;color:var(--mut);margin:6px 16px;line-height:1.4}
+.lbl{font-size:13px;font-weight:700;margin:12px 14px 0}
+.pill{display:inline-block;font-size:11.5px;padding:3px 8px;border-radius:99px;background:var(--pill);color:var(--pilltx);margin:0 4px 4px 0}
+.pill.o{background:#f6e1b8;color:#6b4300}
+.chips{margin:8px 14px}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:99px;padding:8px 13px;font-size:13px;margin:0 5px 7px 0}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.in{width:calc(100% - 28px);margin:8px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;color:var(--txt);font-family:inherit}
+.nav{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:10px 0 12px;flex-shrink:0;font-size:12px}
+.nav button{background:none;border:0;color:var(--mut);font-size:12px;padding:4px 10px}
+.nav button.on{color:var(--pri);font-weight:700}
+.soft{background:var(--soft);border-radius:10px;padding:10px;font-size:12.5px;margin:8px 14px;line-height:1.45}
+.warn{background:#f6e1b8;color:#5c3a00;border-radius:10px;padding:10px;font-size:12.5px;margin:8px 14px;line-height:1.4}
+/* intro */
+.hero{margin:26px 24px;height:250px;border-radius:24px;background:linear-gradient(135deg,var(--tan1),var(--tan2));display:flex;align-items:center;justify-content:center}
+.dots{text-align:center;margin:18px 0}.dots i{display:inline-block;width:8px;height:8px;border-radius:9px;background:#d4c2ae;margin:0 3px}.dots i.on{width:22px;background:var(--pri)}
+/* map */
+.map{position:relative;flex:1;background:linear-gradient(135deg,#ecd9bf,var(--tan2));overflow:hidden}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(60deg,transparent 0 70px,#ffffff30 70px 74px),repeating-linear-gradient(-30deg,transparent 0 90px,#ffffff26 90px 94px)}
+.search{position:absolute;top:14px;left:14px;right:14px;background:#fff;border-radius:12px;padding:12px;font-size:14px;color:var(--mut);box-shadow:0 1px 4px #0003}
+.pin{position:absolute;background:var(--pri);color:#fff;border:2px solid #fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.pin.sel{background:#fff;color:var(--pri);border-color:var(--pri);font-size:14px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 16px;box-shadow:0 -2px 12px #0004;transform:translateY(110%);transition:transform .25s;z-index:5}
+.sheet.up{transform:none}
+.grab{width:40px;height:4px;background:#ccc;border-radius:9px;margin:0 auto 10px}
+.dim{position:absolute;inset:0;background:#2e1d1299;display:none;z-index:4}.dim.on{display:block}
+.thumb{width:90px;height:80px;border-radius:10px;background:linear-gradient(135deg,var(--tan1),var(--tan2));flex-shrink:0}
+/* chat */
+.msg{max-width:78%;padding:9px 12px;font-size:14px;margin:6px 14px;border-radius:14px;line-height:1.35}
+.msg.me{background:var(--pri);color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+.msg.ow{background:#fff;box-shadow:0 1px 2px #0002;border-bottom-left-radius:3px}
+.bar{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line);flex-shrink:0}
+.bar .in{margin:0;flex:1}
+.bar button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:700}
+.star{font-size:40px;color:#c9b8a5;background:none;border:0;padding:0 3px}.star.on{color:#c78a00}
+.cam{margin:14px;height:230px;border-radius:14px;background:linear-gradient(135deg,#3b2a1f,#6a5242);color:#fff;font-size:13px;padding:12px;position:relative}
+.cam b{position:absolute;bottom:12px;left:12px}
+.row{display:flex;gap:8px;margin:0 14px}.row>*{flex:1}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--txt);color:#fff;font-size:13px;padding:10px 16px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.ribbon{background:#3b2a1f;color:#f6e1b8;font-size:11px;text-align:center;padding:5px;flex-shrink:0}
+a.l{color:var(--pri);text-decoration:underline;font-size:13px}
+.menu{display:block;width:calc(100% - 28px);text-align:left;margin:8px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;color:var(--txt)}
+</style></head><body>
+<div id="app">
+<div class="toast" id="toast"></div>
+
+<!-- INTRO -->
+<section class="scr" id="intro1"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30L32 8l26 22"/><path d="M12 27v27h40V27"/><rect x="26" y="36" width="12" height="18" rx="6"/><rect x="16" y="32" width="7" height="7"/><path d="M44 18v-8h5v13"/></svg></div>
+<div style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Rent a home. Free.</h1><p class="sub" style="font-size:15px;margin-top:12px">No fees, no subscriptions. For Hosur and Bangalore.</p></div>
+<div style="flex:1"></div><div class="dots"><i class="on"></i><i></i><i></i></div><button class="btn" onclick="go('intro2')">Next</button><div style="height:20px"></div></section>
+
+<section class="scr" id="intro2"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="8" width="32" height="48" rx="3"/><path d="M22 14h20v14H22z"/><circle cx="40" cy="38" r="1.6" fill="#2e1d12"/><path d="M8 56h48"/><circle cx="52" cy="22" r="5"/><path d="M52 27v14m0-4h4m-4 6h3"/></svg></div>
+<div style="text-align:center;padding:0 28px"><h1 style="font-size:27px">No brokers.</h1><p class="sub" style="font-size:15px;margin-top:12px">Owners post their own homes. Tenants can report brokers, and reported accounts are reviewed and removed.</p></div>
+<div style="flex:1"></div><div class="dots"><i></i><i class="on"></i><i></i></div><button class="btn" onclick="go('intro3')">Next</button><div style="height:20px"></div></section>
+
+<section class="scr" id="intro3"><div style="text-align:right;padding:18px;font-size:14px;color:var(--mut)" onclick="go('lang')">Skip</div>
+<div class="hero"><svg width="130" height="130" viewBox="0 0 64 64" fill="none" stroke="#2e1d12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 28L32 8l26 20"/><rect x="14" y="28" width="36" height="26" rx="3"/><rect x="26" y="38" width="12" height="10" rx="2"/><path d="M28 38v-3a4 4 0 018 0v3"/></svg></div>
+<div style="text-align:center;padding:0 28px"><h1 style="font-size:27px">Chat stays private.</h1><p class="sub" style="font-size:15px;margin-top:12px">Talk to owners inside the app. Your phone number is shared only if you both choose to.</p></div>
+<div style="flex:1"></div><div class="dots"><i></i><i></i><i class="on"></i></div><button class="btn" onclick="go('lang')">Get started</button><div style="height:20px"></div></section>
+
+<!-- LANGUAGE -->
+<section class="scr" id="lang"><div class="top"><div><h1>Choose your language</h1><p>You can change it any time in Me</p></div></div>
+<div id="langs" style="padding:8px 0"></div><div class="note">Demo: only the language name changes. Real translations come at build time.</div></section>
+
+<!-- HOME -->
+<section class="scr" id="home"><div class="ribbon">DEMO. Sample data only.</div>
+<div class="map" id="map"><div class="search">Search area, e.g. Mathigiri</div></div>
+<div class="sheet" id="card"><div class="grab"></div><div style="display:flex;gap:10px"><div class="thumb"></div><div style="flex:1"><span class="pill">Owner verified</span><span class="pill">Still vacant</span><h3 id="cT" style="font-size:16px;margin-top:3px"></h3><div id="cP" style="font-size:17px;font-weight:700;color:var(--pri)"></div><div class="sub" id="cS"></div></div></div>
+<div class="row" style="margin:12px 0 0"><button class="btn sm" onclick="askOpen()">Ask the owner</button><button class="btn sm g" onclick="go('profile')">Owner profile</button></div></div>
+<div class="nav"><button class="on">Map</button><button onclick="toast('Demo: list view not built')">List</button><button onclick="go('post')">Post</button><button onclick="go('chat')">Chats</button><button onclick="go('me')">Me</button></div></section>
+
+<!-- ASK SHEET (on its own screen over a dim map) -->
+<section class="scr" id="ask" style="background:#2e1d12bb"><div style="flex:1" onclick="go('home')"></div>
+<div style="background:#fff;border-radius:18px 18px 0 0;padding:12px 14px 20px"><div class="grab"></div><b style="font-size:16px">Ask the owner</b><div class="sub" style="margin-bottom:8px">No phone numbers shared. The owner decides whether to reply.</div>
+<div id="q"><span class="chip on" onclick="pick(this)">Is it still vacant?</span><span class="chip" onclick="pick(this)">Can I visit?</span><span class="chip" onclick="pick(this)">Rent negotiable?</span></div>
+<input class="in" style="width:100%;margin:6px 0" placeholder="Short note (optional)">
+<div class="soft" style="margin:6px 0"><b>Owner will see your card</b><br>Google-verified, family, moving in 15 days<br><span style="color:var(--mut)">No name, email or photo shown</span></div>
+<button class="btn" style="width:100%;margin:10px 0 4px" onclick="needSignin()">Send request</button><div class="note" style="text-align:center">Owner usually replies in about 3 hours. Reply arrives in Chats.</div></div></section>
+
+<!-- SIGN IN -->
+<section class="scr" id="signin" style="background:#fff"><div style="text-align:center;padding:70px 24px 0"><svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#7a4a2b" stroke-width="2.6" stroke-linejoin="round"><path d="M6 30L32 8l26 22"/><path d="M12 27v27h40V27"/><rect x="26" y="36" width="12" height="18" rx="6"/></svg><h1 style="font-size:26px;margin-top:8px">Sign in to continue</h1><p class="sub" style="font-size:14px;margin-top:8px">Needed only to contact an owner or post.</p></div>
+<div style="margin-top:30px"><label class="card" style="display:block;font-size:14px"><input type="checkbox" id="c18"> &nbsp;I am 18 years or older</label><label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cTerms"> &nbsp;I agree to the Terms and Privacy notice</label></div>
+<button class="btn" onclick="fakeSignin()">Continue with Google (demo, no real sign-in)</button><div class="note" style="text-align:center">Under 18? You cannot use Rent House.</div><button class="btn g" onclick="go('home')">Back to map</button></section>
+
+<!-- CHAT -->
+<section class="scr" id="chat"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>2BHK, Mathigiri</h1><p>Chat with owner</p></div></div>
+<div class="warn" style="margin:0;border-radius:0">Chat stays in the app. Do not share phone numbers. Report anyone who asks for money or a broker fee.</div>
+<div style="flex:1;overflow-y:auto;padding:6px 0" id="msgs"><div class="msg me">Is it still vacant?</div><div class="msg ow">Yes, vacant. You can visit this weekend.</div></div>
+<div id="visitBox"><div style="padding:0 14px"><span class="chip" onclick="confirmVisit()">Confirm visit Saturday 11 AM</span><span class="chip" onclick="go('report')">Report</span></div></div>
+<div class="bar"><input class="in" id="mi" placeholder="Type a message"><button onclick="sendMsg()">Send</button></div></section>
+
+<!-- SHARE NUMBER -->
+<section class="scr" id="share" style="background:#2e1d12bb"><div style="flex:1" onclick="go('chat')"></div>
+<div style="background:#fff;border-radius:18px 18px 0 0;padding:14px 14px 20px"><div class="grab"></div><b style="font-size:16px">Share my number?</b><div class="sub" style="margin:6px 0">Available after a confirmed visit. Your number is sent only if you tap, and the owner's number only if they tap too.</div>
+<div class="warn" style="margin:8px 0">Never pay money or a broker fee before seeing the home. Report anyone who asks.</div>
+<button class="btn" style="width:100%;margin:8px 0" onclick="toast('Demo: waiting for owner to also share');go('chat')">Share my number</button><button class="btn g" style="width:100%;margin:0" onclick="go('chat')">Not now</button><div class="note" style="text-align:center">Limited to 3 shares per day. <a class="l" onclick="go('report')">Report this owner</a></div></div></section>
+
+<!-- REPORT -->
+<section class="scr" id="report"><div class="top"><button class="back" onclick="go('chat')">&#8592;</button><div><h1>Report this owner</h1><p>Your report is private</p></div></div>
+<div class="lbl">What happened?</div><div class="chips" id="rr"><span class="chip on" onclick="pickOne(this)">Asked for a broker fee</span><span class="chip" onclick="pickOne(this)">Asked for money before visit</span><span class="chip" onclick="pickOne(this)">Is a broker</span><span class="chip" onclick="pickOne(this)">Fake or wrong listing</span><span class="chip" onclick="pickOne(this)">Rude or unsafe</span><span class="chip" onclick="pickOne(this)">Other</span></div>
+<div class="lbl">Details (optional)</div><textarea class="in" style="height:80px" placeholder="Tell us what they said. Do not paste phone numbers."></textarea>
+<div class="note">Our team reviews every report. Reports alone do not ban anyone. Reporting falsely can get your own account suspended.</div>
+<button class="btn" onclick="toast('Report sent (demo)');go('chat')">Send report</button></section>
+
+<!-- RATE -->
+<section class="scr" id="rate"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Rate this owner</h1><p>2BHK, Mathigiri. Visit confirmed</p></div></div>
+<div style="text-align:center;margin-top:18px" id="stars"></div><div class="sub" style="text-align:center">Only visited tenants can rate.</div>
+<div class="lbl">What was true?</div><div class="chips"><span class="chip on" onclick="pick(this)">Listing matched</span><span class="chip on" onclick="pick(this)">No broker fee</span><span class="chip" onclick="pick(this)">Replied fast</span><span class="chip" onclick="pick(this)">Polite</span><span class="chip" onclick="pick(this)">Fee or money asked</span></div>
+<textarea class="in" style="height:70px" placeholder="Comment (optional). No phone numbers or names."></textarea>
+<div class="note">The owner can reply once. Fake or abusive reviews can be reported. Good ratings rank listings higher.</div>
+<button class="btn" onclick="toast('Thanks, rating saved (demo)');go('profile')">Submit rating</button></section>
+
+<!-- PROFILE -->
+<section class="scr" id="profile"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Owner profile</h1><p>Member since Nov 2026</p></div></div>
+<div class="card"><b style="font-size:16px">Owner, Mathigiri</b><div style="margin:4px 0"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <b>4.6</b> <span class="sub">(12 visited tenants)</span></div><span class="pill">Owner verified</span><span class="pill">Replies in about 3h</span></div>
+<div class="lbl">Reviews</div>
+<div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span class="sub">Verified tenant, Nov 28</span><div style="font-size:14px;margin-top:4px">Home was as listed. No fee asked.</div><div class="soft" style="margin:8px 0 0"><b>Owner reply:</b> Thank you!</div><div class="sub" style="margin-top:6px"><a class="l" onclick="toast('Review reported (demo)')">Report this review</a></div></div>
+<div class="card"><span style="color:#c78a00">&#9733;&#9733;&#9733;&#9733;&#9734;</span> <span class="sub">Priya, Nov 20</span><div style="font-size:14px;margin-top:4px">Good owner, a bit far from the bus stop.</div></div>
+<button class="btn g" onclick="go('rate')">Rate this owner</button></section>
+
+<!-- POST -->
+<section class="scr" id="post"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Post a listing</h1><p>Free, always. About 2 minutes.</p></div></div>
+<div class="lbl">Photos (min 3)</div><div class="in" onclick="toast('Demo: gallery picker')">Add from gallery</div>
+<div class="note">Gallery photos are fine. <b>Take live photos at the home to get verified.</b> Without it your listing shows "Not verified yet". Reused photos are flagged.</div>
+<div class="lbl">City</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Hosur</span><span class="chip" onclick="pickOne(this)">Bangalore</span></div>
+<div class="lbl">Area and type</div><input class="in" value="Mathigiri, 2BHK">
+<div class="lbl">Rent and deposit</div><input class="in" value="9,500 / 30,000">
+<div class="lbl">Suited for</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Family</span><span class="chip" onclick="pickOne(this)">Bachelors</span><span class="chip" onclick="pickOne(this)">Any</span></div>
+<label class="card" style="display:block;font-size:14px"><input type="checkbox" checked> &nbsp;I confirm I am the owner, not a broker</label>
+<div class="note">Every week we ask "Still vacant?". One tap keeps the listing live. No reply, it hides.</div>
+<div class="lbl">Get requests</div><div class="chips"><span class="chip on" onclick="pick(this)">In-app</span><span class="chip on" onclick="pick(this)">Phone notification</span><span class="chip" onclick="pick(this)">Telegram</span></div>
+<button class="btn" onclick="toast('Published as Not verified yet (demo)');go('verify')">Publish listing</button></section>
+
+<!-- VERIFY -->
+<section class="scr" id="verify"><div class="top"><button class="back" onclick="go('home')">&#8592;</button><div><h1>Get verified</h1><p>Optional. Posting works without it.</p></div></div>
+<div class="card"><span class="pill o">Not verified yet</span><div class="sub">Your listing shows this until you take live photos at the home. Verified owners get a badge and rank higher.</div></div>
+<div class="soft">Before we verify you: we collect live photos of the home and its location, only to check the listing. Photos are deleted [30 days] after review (placeholder). Only one-way codes are kept to stop repeat fake listings. Never shown to tenants. You can withdraw or delete any time. Grievance Officer: [name], [email] (placeholders).</div>
+<label class="card" style="display:block;font-size:14px"><input type="checkbox" id="cons"> &nbsp;I agree to this check</label>
+<div class="cam" id="cam">Camera (demo)<b id="camL">Front of home</b></div>
+<div class="chips" id="camc"><span class="chip">Front of home</span><span class="chip">Living room</span><span class="chip">Kitchen</span></div>
+<button class="btn" onclick="takePhoto()">Take photo</button><button class="btn g" style="margin-top:0" onclick="go('home')">Do it later</button></section>
+
+<!-- ME -->
+<section class="scr" id="me"><div class="top"><div><h1>Me</h1><p>Demo user</p></div></div>
+<button class="menu" onclick="go('verify')">Get verified (live photos)</button>
+<button class="menu" onclick="go('rate')">Rate an owner</button>
+<button class="menu" onclick="go('invite')">Invite a friend</button>
+<button class="menu" onclick="go('griev')">Grievance and contact</button>
+<button class="menu" onclick="go('appeal')">Appeal a ban</button>
+<button class="menu" onclick="go('del')" style="color:var(--red)">Delete my account and data</button>
+<button class="menu" onclick="go('intro1')">Replay intro</button>
+<div class="nav" style="margin-top:auto"><button onclick="go('home')">Map</button><button onclick="toast('Demo: list view not built')">List</button><button onclick="go('post')">Post</button><button onclick="go('chat')">Chats</button><button class="on">Me</button></div></section>
+
+<section class="scr" id="invite"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Invite a friend</h1><p>Free. Link only.</p></div></div>
+<div class="card"><b>Know an owner with a vacant home?</b><div class="sub">Owners invite owners, tenants invite tenants.</div><div class="in" style="margin:10px 0 0;width:100%">renthouse.example/i/ab12cd (sample)</div></div>
+<button class="btn" onclick="toast('Demo: share sheet would open')">Share link</button>
+<div class="note">Counts once the friend signs in and uses the app. No phone contacts are read. Thank-you badge only, no cash.</div></section>
+
+<section class="scr" id="griev"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Grievance and contact</h1></div></div>
+<div class="card" style="line-height:1.7;font-size:14px"><b>Grievance Officer</b><br>Name: [name] (placeholder)<br>Email: [grievance email] (placeholder)<br>Reply time: within [7 days] (placeholder)</div>
+<div class="card"><b style="font-size:14px">You can ask us to</b><div class="sub">Show or correct your data. Delete your data. Withdraw consent. Review a ban or a removed review.</div></div></section>
+
+<section class="scr" id="appeal"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Appeal a ban</h1><p>One review</p></div></div>
+<div class="card"><b>Removed for broker activity</b><div class="sub">A person made this decision after review. No phone numbers are shown or published.</div></div>
+<div class="lbl">Your side</div><textarea class="in" style="height:100px" placeholder="Explain why this was a mistake."></textarea>
+<div class="note">We reply by email within [7 days] (placeholder).</div><button class="btn" onclick="toast('Appeal sent (demo)');go('me')">Send appeal</button></section>
+
+<section class="scr" id="del"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Delete my account</h1></div></div>
+<div class="card"><b>This will remove</b><div class="sub">Your profile and sign-in, your listings and chats, your verification photos.</div></div>
+<div class="card"><b style="font-size:13px">What may stay</b><div class="sub">One-way codes used to block banned accounts and photos, only if you were removed for broker activity. Ratings you wrote may stay without your name.</div></div>
+<input class="in" id="delIn" placeholder="Type DELETE to confirm">
+<button class="btn r" onclick="doDel()">Delete my account and data</button><button class="btn g" style="margin-top:0" onclick="go('me')">Keep my account</button></section>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var cur='intro1',signed=false,photos=0;
+function go(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on')});$(id).classList.add('on');cur=id;if(id==='home')showHome();}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2200)}
+function pick(el){el.classList.toggle('on')}
+function pickOne(el){[].forEach.call(el.parentNode.children,function(c){c.classList.remove('on')});el.classList.add('on')}
+var L=[['English','English'],['தமிழ்','Tamil'],['ಕನ್ನಡ','Kannada'],['മലയാളം','Malayalam'],['తెలుగు','Telugu'],['हिन्दी','Hindi']];
+$('langs').innerHTML=L.map(function(l,i){return '<div class="card" style="font-size:17px;display:flex;justify-content:space-between;padding:15px" onclick="chooseLang('+i+')"><span>'+l[0]+'</span><span class="sub">'+l[1]+'</span></div>'}).join('');
+function chooseLang(i){toast('Language: '+L[i][1]+' (demo)');go('home')}
+var homes=[{t:'2BHK, Mathigiri',p:'Rs 9,500 /mo',s:'Family, 2nd floor, 1.2 km',x:200,y:240,l:'9,500'},{t:'1BHK, Bagalur Rd',p:'Rs 5,500 /mo',s:'Bachelors ok, 0.8 km',x:290,y:170,l:'5.5k'},{t:'2BHK, Hosur Rd',p:'Rs 12,000 /mo',s:'Family, 3rd floor, 2.4 km',x:105,y:320,l:'12k'},{t:'1BHK, SIPCOT',p:'Rs 7,000 /mo',s:'Any, 1.9 km',x:250,y:380,l:'7k'},{t:'2BHK, Whitefield',p:'Rs 9,500 /mo',s:'Family, 4.0 km',x:90,y:140,l:'9.5k'}];
+var sel=0;
+function showHome(){var m=$('map');m.querySelectorAll('.pin').forEach(function(p){p.remove()});homes.forEach(function(h,i){var d=document.createElement('div');d.className='pin'+(i===sel&&$('card').classList.contains('up')?' sel':'');d.style.left=h.x+'px';d.style.top=h.y+'px';d.textContent=h.l;d.onclick=function(){sel=i;openCard()};m.appendChild(d)})}
+function openCard(){var h=homes[sel];$('cT').textContent=h.t;$('cP').textContent=h.p;$('cS').textContent=h.s;$('card').classList.add('up');showHome()}
+function askOpen(){go('ask')}
+function needSignin(){if(!signed){go('signin')}else{toast('Request sent (demo)');go('chat')}}
+function fakeSignin(){if(!$('c18').checked||!$('cTerms').checked){toast('Please tick both boxes');return}signed=true;toast('Signed in as demo user');go('chat')}
+function sendMsg(){var v=$('mi').value.trim();if(!v)return;if(/\d{6,}|\d{3}[\s-]\d{3}[\s-]\d{3,}|call me/i.test(v)){toast('Phone numbers are not allowed in chat');return}var d=document.createElement('div');d.className='msg me';d.textContent=v;$('msgs').appendChild(d);$('mi').value='';var m=$('msgs');m.scrollTop=m.scrollHeight}
+function confirmVisit(){var d=document.createElement('div');d.className='msg me';d.textContent='Visit confirmed for Saturday 11 AM';$('msgs').appendChild(d);var e=document.createElement('div');e.className='msg ow';e.textContent='See you then. Exact address shown on the map after the visit is confirmed.';$('msgs').appendChild(e);$('visitBox').innerHTML='<div style="padding:0 14px"><span class="chip on" onclick="go(\'share\')">Share my number</span><span class="chip" onclick="go(\'rate\')">Rate owner</span><span class="chip" onclick="go(\'report\')">Report</span></div>'}
+var r=4;function drawStars(){$('stars').innerHTML=[1,2,3,4,5].map(function(i){return '<button class="star'+(i<=r?' on':'')+'" onclick="r='+i+';drawStars()">&#9733;</button>'}).join('')}drawStars();
+function takePhoto(){if(!$('cons').checked){toast('Please tick the consent box first');return}photos++;var names=['Front of home','Living room','Kitchen'];var cs=$('camc').children;if(cs[photos-1])cs[photos-1].classList.add('on');$('camL').textContent=names[photos]||'All done';if(photos>=3){toast('Submitted. In review (demo)');photos=0;[].forEach.call(cs,function(c){c.classList.remove('on')});setTimeout(function(){go('home')},900)}else toast('Photo '+photos+' of 3 saved (demo)')}
+function doDel(){if($('delIn').value.trim()!=='DELETE'){toast('Type DELETE to confirm');return}signed=false;toast('Account deleted (demo)');go('intro1')}
+go('intro1');
+</script></body></html>
