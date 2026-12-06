@@ -97,7 +97,7 @@
     <span><i class="dot comm"></i>community pin</span>
   </div>
   <a class="arlink" href="ar/">Try the AR app: view &amp; pin trees &rarr;</a>
-  <div class="layersrow">Layers: <button class="layerbtn" id="canopybtn" title="Tree canopy detected from satellite imagery (offline analysis)">Canopy</button> <button class="layerbtn" id="inatbtn" title="Plants recently spotted around the campus, from iNaturalist">Spotted nearby</button></div>
+  <div class="layersrow">Layers: <button class="layerbtn" id="inatbtn" title="Plants recently spotted around the campus, from iNaturalist">Spotted nearby</button></div>
 </div>
 <div class="viewswitch" id="viewswitch">
   <button data-view="satellite" class="active">Satellite</button>
@@ -374,15 +374,6 @@ function startRealtime(){
 }
 startRealtime();
 setInterval(loadCommunityPins, 300000);
-
-/* ---------- canopy (detected from satellite imagery, baked tiles) ---------- */
-var canopyOn = false;
-var canopyLayer = L.tileLayer('assets/canopy/{z}/{x}/{y}.png', {minZoom: 15, maxNativeZoom: 18, maxZoom: 19, opacity: 1, zIndex: 4});
-document.getElementById('canopybtn').addEventListener('click', function(){
-  canopyOn = !canopyOn;
-  this.classList.toggle('on', canopyOn);
-  if (canopyOn) canopyLayer.addTo(map); else map.removeLayer(canopyLayer);
-});
 
 /* ---------- spotted nearby (iNaturalist: free, no key) ---------- */
 var inatOn = false, inatLoaded = false, inatMarkers = [];
