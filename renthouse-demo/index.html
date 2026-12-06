@@ -185,10 +185,25 @@ a.l{color:var(--pri);text-decoration:underline;font-size:13px}
 <div class="chips" id="camc"><span class="chip">Front of home</span><span class="chip">Living room</span><span class="chip">Kitchen</span></div>
 <button class="btn" onclick="takePhoto()">Take photo</button><button class="btn g" style="margin-top:0" onclick="go('home')">Do it later</button></section>
 
+<!-- OWNER SIDE: tenant request + report tenant -->
+<section class="scr" id="ownerchat"><div class="top"><button class="back" onclick="go('me')">&#8592;</button><div><h1>Tenant request</h1><p>Owner view. 2BHK, Mathigiri</p></div></div>
+<div class="card"><b>Tenant card</b><div class="sub" style="margin:3px 0">Google-verified, family, moving in 15 days</div><div class="sub">No name, email or photo shown</div><div class="sub" style="margin-top:6px"><a class="l" onclick="go('reportT')">Report this tenant</a></div></div>
+<div class="warn" id="flagNote" style="background:#f9d9d3;color:#6b1d12">Flagged for review: this tenant pinged 14 owners in 10 minutes. (Demo note. In the real app this is detected automatically and the tenant is limited until reviewed.)</div>
+<div class="msg ow" style="margin:6px 14px">Hello, is the home still vacant? Can we visit Saturday?</div>
+<div class="msg ow" style="margin:6px 14px">Hi, can you send your number so we talk on call?</div>
+<div style="padding:0 14px;margin-top:8px"><span class="chip" onclick="toast('Demo: reply sent')">Reply</span><span class="chip" onclick="go('reportT')">Report</span></div></section>
+
+<section class="scr" id="reportT"><div class="top"><button class="back" onclick="go('ownerchat')">&#8592;</button><div><h1>Report this tenant</h1><p>Your report is private</p></div></div>
+<div class="lbl">What happened?</div><div class="chips"><span class="chip on" onclick="pickOne(this)">Broker behaviour</span><span class="chip" onclick="pickOne(this)">Asked for my number in chat</span><span class="chip" onclick="pickOne(this)">Messaging many owners</span><span class="chip" onclick="pickOne(this)">Rude or unsafe</span><span class="chip" onclick="pickOne(this)">Other</span></div>
+<div class="lbl">Details (optional)</div><textarea class="in" style="height:80px" placeholder="Tell us what they said. Do not paste phone numbers."></textarea>
+<div class="note">Our team reviews every report. A confirmed report bans the account, the same as a fake-owner report. Reporting falsely can get your own account suspended.</div>
+<button class="btn" onclick="toast('Report sent (demo)');go('ownerchat')">Send report</button></section>
+
 <!-- ME -->
 <section class="scr" id="me"><div class="top"><div><h1>Me</h1><p>Demo user</p></div></div>
 <button class="menu" onclick="go('verify')">Get verified (live photos)</button>
 <button class="menu" onclick="go('rate')">Rate an owner</button>
+<button class="menu" onclick="go('ownerchat')">Owner view: tenant request (demo)</button>
 <button class="menu" onclick="go('invite')">Invite a friend</button>
 <button class="menu" onclick="go('griev')">Grievance and contact</button>
 <button class="menu" onclick="go('appeal')">Appeal a ban</button>
