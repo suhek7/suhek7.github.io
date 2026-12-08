@@ -20,7 +20,6 @@ canvas#gl{display:block;width:100%;height:100%}
 #joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55)}
 #knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .btn{position:fixed;border-radius:50%;color:#fff;font-weight:700;border:0;box-shadow:0 3px 12px rgba(0,0,0,.4);font-size:12px}
-#talk{right:96px;bottom:max(96px,calc(env(safe-area-inset-bottom) + 70px));width:80px;height:80px;background:#e8833a;font-size:15px;display:none}
 #jump{right:18px;bottom:max(30px,env(safe-area-inset-bottom));width:70px;height:70px;background:#3a7bd5;font-size:14px}
 #wave{right:100px;bottom:max(22px,env(safe-area-inset-bottom));width:52px;height:52px;background:rgba(30,26,28,.75)}
 #dance{right:160px;bottom:max(22px,env(safe-area-inset-bottom));width:52px;height:52px;background:rgba(30,26,28,.75)}
@@ -39,15 +38,7 @@ canvas#gl{display:block;width:100%;height:100%}
 #navcard .steps{display:none;margin-top:8px;border-top:1px solid rgba(255,255,255,.15);padding-top:6px;font-size:12px;max-height:180px;overflow-y:auto}
 #navcard .steps div{padding:4px 0;opacity:.9}
 #navcard .steps div.done{opacity:.4;text-decoration:line-through}
-#chatpanel{position:fixed;left:0;right:0;bottom:0;background:rgba(24,22,26,.97);border-radius:18px 18px 0 0;padding:12px 14px 16px;display:none;z-index:7;color:#fff}
-#chatlog{max-height:38vh;overflow-y:auto;font-size:13.5px;line-height:1.45;padding:2px}
-#chatlog .me{color:#ffd24a;margin:6px 0}
-#chatlog .them{color:#fff;margin:6px 0}
-#chatlog .them b{color:#7ddb8a}
-#chatrow{display:flex;gap:8px;margin-top:10px}
-#chatin{flex:1;border:0;border-radius:999px;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.12);color:#fff;outline:none}
-#chatsend{border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:800;background:#e8833a;color:#fff}
-#chatclose{width:100%;margin-top:8px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:8px;font-size:12px;font-weight:700}
+
 #mapui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:none;padding:0 10px}
 #mapui .row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
 #mapui button{flex:0 0 auto;background:rgba(30,26,28,.88);color:#fff;border:0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600}
@@ -84,11 +75,9 @@ canvas#gl{display:block;width:100%;height:100%}
 <button class="btn" id="dance">Dance</button>
 <button class="btn" id="wave">Wave</button>
 <button class="btn" id="jump">Jump</button>
-<button class="btn" id="talk">Talk</button>
 <div id="mapui"><div class="t" id="maptitle">Drag to move the map. Tap a tree to go there.</div><div class="row" id="maprow"></div></div>
 <div id="navsheet"><h3>Where to?</h3><div id="dstlist"></div><button id="navclose">Close</button></div>
 <div id="navcard"><div class="ins" id="nins"></div><div class="sub" id="nsub"></div><div class="steps" id="nsteps"></div><button class="end" id="nend">End route</button></div>
-<div id="chatpanel"><div id="chatlog"></div><div id="chatrow"><input id="chatin" placeholder="Say something..." maxlength="200"><button id="chatsend">Send</button></div><button id="chatclose">Close chat</button></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -405,21 +394,20 @@ cnv.addEventListener('pointermove',e=>{if(e.pointerId!==did)return;const dx=e.cl
  else{yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,.12,1.0)}});
 cnv.addEventListener('pointerup',()=>did=null);cnv.addEventListener('pointercancel',()=>did=null);
 cnv.addEventListener('wheel',e=>{if(mapMode)mapDist=THREE.MathUtils.clamp(mapDist*(1+e.deltaY*.001),120,1100);else dist=THREE.MathUtils.clamp(dist+e.deltaY*.01,5,18)});
-const card=$('card'),talk=$('talk'),hint=$('hint'),goaltxt=$('goaltxt'),arrow=$('arrow');
+const card=$('card'),hint=$('hint'),goaltxt=$('goaltxt'),arrow=$('arrow');
 let runOn=false;$('run').onclick=()=>{runOn=!runOn;$('run').classList.toggle('on',runOn)};
 $('wave').onclick=()=>{hero.userData.wave=1.6;hero.userData.dance=0};
 $('dance').onclick=()=>{hero.userData.dance=4;hero.userData.wave=0};
 function doJump(){const u=hero.userData;if(u.y<=.01){u.vy=6.2;u.dance=0}}
 $('jump').onclick=doJump;
-let talking=null;const near={npc:null};
-talk.onclick=()=>{const n=near.npc;if(!n)return;if(talking===n)n.li=(n.li+1)%n.lines.length;talking=n};
+const near={npc:null};
 function showCard(h,r,b,s){card.style.display='block';card.innerHTML='<b>'+h+'</b><div class="role">'+r+'</div>'+b+(s?'<div class="sub">'+s+'</div>':'')}
 const row=$('maprow');VIP.forEach(v=>{const b=document.createElement('button');b.textContent=v.n+' '+v.who.split(' ').slice(-1)[0];b.onclick=()=>{teleport(v);setMap(false)};row.appendChild(b)});
 $('mapbtn').onclick=()=>setMap(!mapMode);
 function teleport(v){const [fx,fz]=findFree(v.x+6,v.z+7,1);hero.position.set(fx,0,fz);yaw=Math.atan2(fx-v.x,fz-v.z)}
 const heroPin=(()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(9,28,16),new THREE.MeshBasicMaterial({color:0x2dd4ff,fog:false,depthTest:false,transparent:true}));c.rotation.x=Math.PI;c.position.y=26;c.renderOrder=12;g.add(c);g.visible=false;scene.add(g);return g})();
 function setMap(on){mapMode=on;frame.mapSnap=0;if(!on)frame.first=true;$('mapui').style.display=on?'block':'none';$('mapbtn').textContent=on?'Back to ground':'Eagle-eye map';
- ['joy','jump','wave','dance','run','hint'].forEach(i=>$(i).style.display=on?'none':'');talk.style.display='none';card.style.display='none';
+ ['joy','jump','wave','dance','run','hint'].forEach(i=>$(i).style.display=on?'none':'');card.style.display='none';
  $('navbtn').style.display=on?'none':'';navcard.style.display=on?'none':(nav?'block':'none');navsheet.style.display='none';
  if(on){mapC.set(hero.position.x,0,hero.position.z);scene.fog.near=1500;scene.fog.far=3200;VIP.forEach(v=>{v.beam.scale.set(3,1,3);v.badge.scale.set(26,26,1);v.badge.position.y=75});heroPin.visible=true}
  else{scene.fog.near=70;scene.fog.far=260;VIP.forEach(v=>{v.beam.scale.set(1,1,1);v.badge.scale.set(3,3,1);v.badge.position.y=11.5});heroPin.visible=false}}
@@ -480,7 +468,7 @@ function showRoute(pts){clearRoute();const fl=[];pts.forEach(q=>fl.push(q[0],q[1
  routeMesh.renderOrder=4;scene.add(routeMesh)}
 ANIM.push(dt=>{if(routeMesh)routeMesh.material.map.offset.x-=dt*.7});
 const navcard=$('navcard'),nins=$('nins'),nsub=$('nsub'),nsteps=$('nsteps'),navsheet=$('navsheet'),dstlist=$('dstlist');
-const DESTS=[{n:'The Pyramid',x:364,z:-203},{n:'Terminal Food Court',x:315,z:-134},{n:'Lotus Food Court',x:278,z:-19},{n:'Infosys Fountain',x:223,z:-242},{n:'MLCP parking',x:-120,z:-282},{n:'Gate 6 (main entry)',x:134,z:295}];
+const DESTS=[{n:'The Pyramid',x:364,z:-203},{n:'Terminal Food Court',x:315,z:-134},{n:'Lotus Food Court',x:278,z:-19},{n:'Infosys Fountain',x:223,z:-242},{n:'MLCP parking',x:-120,z:-282},{n:'Gate 6 (main entry)',x:data.gate6[0],z:data.gate6[1]}];
 VIP.forEach(v=>DESTS.push({n:'Tree '+v.n+' · '+v.who,x:v.x,z:v.z}));
 function startNav(dest){const a=nearNode(hero.position.x,hero.position.z),b=nearNode(dest.x,dest.z);
  const r=dijkstra(a,b);if(!r)return;
@@ -489,7 +477,7 @@ function startNav(dest){const a=nearNode(hero.position.x,hero.position.z),b=near
  nav={dest,route:r,pts,steps:buildSteps(r),rem:r.total,len,arr:0};
  showRoute(pts);navcard.style.display='block';nsteps.style.display='none';
  nsteps.innerHTML=nav.steps.map(s=>'<div>'+s.text+' · '+Math.round(s.dist)+' m</div>').join('')+'<div><b>Arrive at '+dest.n+'</b></div>';
- card.style.display='none';talking=null}
+ card.style.display='none'}
 function endNav(){nav=null;clearRoute();navcard.style.display='none'}
 function updateNav(dt){if(!nav)return;const p=nav.pts;let best=1e18,bs=0,acc=0;
  for(let i=0;i<p.length-1;i++){const ax=p[i][0],az=p[i][1],ex=p[i+1][0]-ax,ez=p[i+1][1]-az,l2=ex*ex+ez*ez||1;
@@ -510,40 +498,15 @@ $('navbtn').onclick=()=>{dstlist.innerHTML='';DESTS.forEach(d=>{const el=documen
 $('navclose').onclick=()=>navsheet.style.display='none';
 $('nend').onclick=endNav;
 navcard.onclick=e=>{if(e.target.id!=='nend')nsteps.style.display=nsteps.style.display==='block'?'none':'block'};
-// talking characters: Gemini live chat when a proxy endpoint is configured, canned lines otherwise
-const AI_CONFIG={endpoint:'https://infocions-chat.suhek7.workers.dev'}; // Cloudflare Worker holds the Gemini key and only serves Origin/Referer https://suhek7.github.io. POST the Gemini generateContent JSON body to it; it forwards to Gemini (worker picks the model) and returns the response. Limits: 20 req/min per IP, 6000-byte body, maxOutputTokens 200.
-const chatPanel=$('chatpanel'),chatLog=$('chatlog'),chatIn=$('chatin');
-let chatNpc=null,chatHist=[],chatBusy=false;
-function personaOf(n){return 'You are '+n.name+', '+n.role+', on the Infosys campus in Electronic City, Bengaluru, inside a friendly fan-made 3D walkable campus called The Infocions. You are a fictional sample character, not a real employee. Speak casually and warmly in 1-3 short sentences, plain text only. You know these campus spots and can give simple walking directions: the glass Pyramid, Terminal Food Court, Lotus Food Court, the Infosys Fountain, the MLCP parking, Gate 6 (main entry), Infosys Avenue, and 7 memorial trees planted by famous visitors (Ratan Tata, Bill Gates, Andrew Ng and others). The player is walking the campus right now. Never claim to be a real person, never discuss real Infosys business or confidential topics.'}
-function chatSay(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight}
-function openChat(n){chatNpc=n;chatHist=[];chatLog.innerHTML='';chatPanel.style.display='block';talking=n;n.p.userData.talk=1;n.p.userData.wave=1.2;
- chatSay('them','<b>'+n.name+'</b> '+n.lines[0]);
- if(!AI_CONFIG.endpoint)setTimeout(()=>{if(chatPanel.style.display==='block')chatSay('them','<b>'+n.name+'</b> <span style="opacity:.6">(live AI chat switches on once the AI service is connected; till then I have a few things to say)</span>')},350);
- chatIn.value='';chatIn.focus()}
-$('chatclose').onclick=()=>{chatPanel.style.display='none';if(chatNpc)chatNpc.p.userData.talk=0;chatNpc=null};
-async function askAI(text){if(!AI_CONFIG.endpoint)return null;
- chatHist.push({role:'user',parts:[{text}]});
- try{const r=await fetch(AI_CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:personaOf(chatNpc)}]},contents:chatHist.slice(-8),generationConfig:{maxOutputTokens:120,temperature:.9}})});
-  const j=await r.json();const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text;
-  if(t){chatHist.push({role:'model',parts:[{text:t}]});return t}}catch(e){}
- return null}
-function sendChat(){const t=chatIn.value.trim();if(!t||chatBusy||!chatNpc)return;chatIn.value='';chatSay('me','<b>You</b> '+t.replace(/</g,'&lt;'));
- (async()=>{chatBusy=true;chatNpc.p.userData.talk=1;let a=await askAI(t);
-  if(!a){const n=chatNpc;n.li=(n.li+1)%n.lines.length;a=n.lines[n.li]}
-  chatSay('them','<b>'+chatNpc.name+'</b> '+a.replace(/</g,'&lt;'));chatBusy=false;if(chatNpc)chatNpc.p.userData.talk=0})()}
-$('chatsend').onclick=sendChat;
-chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat()});
-talk.onclick=()=>{const n=near.npc;if(!n)return;if(n.name){openChat(n)}else{if(talking===n)n.li=(n.li+1)%n.lines.length;talking=n}};
+// characters are profiles you discover by walking up to them; no AI chat (per Henry)
 const at=Q.get('at');
 if(at==='navsheet'){hero.position.set(100,0,298);yaw=Math.PI/2;$('navbtn').onclick()}
 if(at==='navpyr'){hero.position.set(100,0,298);yaw=Math.PI/2;startNav(DESTS[0])}
-if(at==='chat'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);yaw=.7;openChat(n)}
-if(at==='chatsend'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);yaw=.7;openChat(n);setTimeout(()=>{chatIn.value='Hi! What is this place?';sendChat()},800)}
 if(at&&at.startsWith('tree')){const v=VIP[+at.slice(4)-1]||VIP[5];teleport(v);yaw=Math.atan2(hero.position.x-v.x,hero.position.z-v.z)+.5}
-if(at==='npc'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);talking=n;yaw=.7}
+if(at==='npc'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);yaw=.7}
 if(at==='map'){setMap(true);mapC.set(0,0,120);mapDist=560}
 let lookT=null;
-if(at==='gate'){hero.position.set(104,0,295);yaw=-Math.PI/2;lookT=new THREE.Vector3(134,6,295)}
+if(at==='gate'){hero.position.set(-75,0,-200);yaw=-.69;lookT=new THREE.Vector3(-44,6,-237)}
 if(at==='pyramid'){hero.position.set(320,0,-185);yaw=Math.atan2(320-364,-185+203);lookT=new THREE.Vector3(364,13,-203)}
 if(at==='fountain'){hero.position.set(223,0,-213);yaw=0;lookT=new THREE.Vector3(223,3,-242)}
 if(at==='foodcourt'){hero.position.set(245,0,-190);yaw=Math.atan2(245-315,-190+134);lookT=new THREE.Vector3(315,12,-134)}
@@ -564,7 +527,7 @@ function frame(){
   if(mag>.08){const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
    const dir=fwd.multiplyScalar(-iy).add(right.multiplyScalar(ix)).normalize();
    const fast=runOn||keys['shift']||mag>.93;const spd=(fast?9.5:4.6)*Math.min(1,mag*1.1);hero.position.addScaledVector(dir,spd*dt);sp=spd/4.6*.9;
-   let d=Math.atan2(dir.x,dir.z)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*10);hint.style.opacity=0;hero.userData.wave=0;hero.userData.dance=0;talking=null}
+   let d=Math.atan2(dir.x,dir.z)-hero.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.rotation.y+=d*Math.min(1,dt*10);hint.style.opacity=0;hero.userData.wave=0;hero.userData.dance=0}
   const hu=hero.userData;if(hu.y>0||hu.vy>0){hu.vy-=17*dt;hu.y=Math.max(0,hu.y+hu.vy*dt);if(hu.y===0)hu.vy=0}hero.position.y=hu.y;
   hero.position.x=THREE.MathUtils.clamp(hero.position.x,bx0+10,bx1-10);hero.position.z=THREE.MathUtils.clamp(hero.position.z,bz0+10,bz1-10);
   pushOutB(hero.position,.45);
@@ -583,12 +546,11 @@ function frame(){
    if(n.ambient&&d<2.2&&d>0){p.position.x-=dx/d*dt*.8;p.position.z-=dz/d*dt*.8}}
   else if(near6){let a=Math.atan2(dx,dz)-p.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.rotation.y+=a*Math.min(1,dt*5);if(!n.greeted){n.greeted=1;p.userData.wave=1.5}}
   else n.greeted=0;
-  p.userData.talk=(talking===n)?1:0;
   animate(p,spd,dt,time)});
  VIP.forEach(v=>{const d=Math.hypot(hero.position.x-v.x,hero.position.z-v.z);v.d=d;if(!mapMode&&d<9&&!v.found){v.found=true;v.beam.material.opacity=.07;v.ring.material.color.setHex(0xffffff)}v.near=d<9});
- if(!mapMode){talk.style.display=near.npc?'block':'none';if(!near.npc)talking=null;
-  let shown=false;
-  if(talking&&near.npc===talking&&!chatNpc){showCard(talking.name,talking.role,talking.lines[talking.li],'Tap Talk again');shown=true}
+ if(!mapMode){let shown=false;
+  const nn=near.npc;
+  if(nn&&!nav){showCard(nn.name,nn.role,nn.lines[0]?'<i>"'+nn.lines[0]+'"</i>':'','One of the people of the campus');shown=true}
   else{const v=VIP.find(v=>v.near);if(v&&!nav){showCard('Tree '+v.n+': '+v.who,v.role,'<i>'+v.tree+'</i>, '+v.date+'.<br>'+v.note,v.exact?'Spot from a published photo.':'Approximate pin from his trees map. Exact spot not published.');shown=true}}
   if(!shown)card.style.display='none';
   const left=VIP.filter(v=>!v.found);
