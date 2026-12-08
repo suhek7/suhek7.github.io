@@ -26,6 +26,28 @@ canvas#gl{display:block;width:100%;height:100%}
 #dance{right:160px;bottom:max(22px,env(safe-area-inset-bottom));width:52px;height:52px;background:rgba(30,26,28,.75)}
 #run{right:22px;bottom:max(108px,calc(env(safe-area-inset-bottom) + 84px));width:52px;height:52px;background:rgba(30,26,28,.75)}
 #run.on{background:#2a9d6f}
+#navbtn{position:fixed;right:12px;top:max(204px,calc(env(safe-area-inset-top) + 194px));background:rgba(30,26,28,.78);color:#fff;border:0;border-radius:999px;font-size:12px;font-weight:700;padding:7px 14px}
+#navsheet{position:fixed;left:0;right:0;bottom:0;background:rgba(24,22,26,.97);border-radius:18px 18px 0 0;padding:14px 14px 20px;display:none;z-index:7;max-height:62vh;overflow-y:auto}
+#navsheet h3{margin:0 0 8px;color:#fff;font-size:15px}
+#navsheet .dst{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.09);color:#fff;font-size:14px}
+#navsheet .dst small{opacity:.6;font-size:12px}
+#navclose{width:100%;margin-top:10px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:9px;font-size:13px;font-weight:700}
+#navcard{position:fixed;top:max(46px,calc(env(safe-area-inset-top) + 36px));left:50%;transform:translateX(-50%);width:min(300px,86vw);background:rgba(20,32,28,.93);color:#fff;border-radius:14px;padding:10px 12px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:6;text-align:left}
+#navcard .ins{font-size:15px;font-weight:800;line-height:1.25}
+#navcard .sub{font-size:11.5px;opacity:.78;margin-top:3px}
+#navcard .end{margin-top:7px;background:#e0482f;border:0;color:#fff;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700}
+#navcard .steps{display:none;margin-top:8px;border-top:1px solid rgba(255,255,255,.15);padding-top:6px;font-size:12px;max-height:180px;overflow-y:auto}
+#navcard .steps div{padding:4px 0;opacity:.9}
+#navcard .steps div.done{opacity:.4;text-decoration:line-through}
+#chatpanel{position:fixed;left:0;right:0;bottom:0;background:rgba(24,22,26,.97);border-radius:18px 18px 0 0;padding:12px 14px 16px;display:none;z-index:7;color:#fff}
+#chatlog{max-height:38vh;overflow-y:auto;font-size:13.5px;line-height:1.45;padding:2px}
+#chatlog .me{color:#ffd24a;margin:6px 0}
+#chatlog .them{color:#fff;margin:6px 0}
+#chatlog .them b{color:#7ddb8a}
+#chatrow{display:flex;gap:8px;margin-top:10px}
+#chatin{flex:1;border:0;border-radius:999px;padding:10px 14px;font-size:14px;background:rgba(255,255,255,.12);color:#fff;outline:none}
+#chatsend{border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:800;background:#e8833a;color:#fff}
+#chatclose{width:100%;margin-top:8px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:8px;font-size:12px;font-weight:700}
 #mapui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:none;padding:0 10px}
 #mapui .row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
 #mapui button{flex:0 0 auto;background:rgba(30,26,28,.88);color:#fff;border:0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600}
@@ -50,10 +72,11 @@ canvas#gl{display:block;width:100%;height:100%}
 <div class="camp off"><b>Infosys Hyderabad</b><span>soon</span><button disabled>Not yet</button></div>
 <div class="foot">unofficial fan project &middot; map data &copy; OpenStreetMap contributors</div></div>
 <canvas id="gl"></canvas>
-<div id="title">The Infocions<small>unofficial fan project &middot; prototype 4<br>Map data &copy; OpenStreetMap contributors</small></div>
+<div id="title">The Infocions<small>unofficial fan project &middot; prototype 5<br>Map data &copy; OpenStreetMap contributors</small></div>
 <div id="goal"><span id="arrow">&#10148;</span><span id="goaltxt">Find the VIP trees</span></div>
 <canvas id="radar" width="216" height="216"></canvas>
 <button id="mapbtn">Eagle-eye map</button>
+<button id="navbtn">Navigate</button>
 <div id="card"></div>
 <div id="hint">You entered at Gate 6. Stick: walk (push fully to run). Drag: look.</div>
 <div id="joy"><div id="knob"></div></div>
@@ -63,6 +86,9 @@ canvas#gl{display:block;width:100%;height:100%}
 <button class="btn" id="jump">Jump</button>
 <button class="btn" id="talk">Talk</button>
 <div id="mapui"><div class="t" id="maptitle">Drag to move the map. Tap a tree to go there.</div><div class="row" id="maprow"></div></div>
+<div id="navsheet"><h3>Where to?</h3><div id="dstlist"></div><button id="navclose">Close</button></div>
+<div id="navcard"><div class="ins" id="nins"></div><div class="sub" id="nsub"></div><div class="steps" id="nsteps"></div><button class="end" id="nend">End route</button></div>
+<div id="chatpanel"><div id="chatlog"></div><div id="chatrow"><input id="chatin" placeholder="Say something..." maxlength="200"><button id="chatsend">Send</button></div><button id="chatclose">Close chat</button></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -303,7 +329,7 @@ function person(o){
   const up=capsule(.088,.28,pants);hp.add(up);const kn=new THREE.Group();kn.position.y=-.46;hp.add(kn);
   const lo=capsule(.07,.28,pants);kn.add(lo);const s=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.29),shoe);s.position.set(0,-.42,.05);s.castShadow=true;kn.add(s);return {hp,kn}}
  const A=[arm(-1),arm(1)],Lg=[leg(-1),leg(1)];
- root.scale.setScalar(o.scale);root.userData={A,Lg,body,headG,eyes,t:Math.random()*6,wave:0,dance:0,talk:0,blink:2+Math.random()*3,lookY:0,lookNext:2,y:0,vy:0};scene.add(root);return root}
+ root.scale.setScalar(o.scale);root.userData={A,Lg,body,headG,eyes,t:Math.random()*6,wave:0,dance:0,talk:0,blink:2+Math.random()*3,lookY:0,lookNext:2,y:0,vy:0,role:o.role||''};scene.add(root);return root}
 function animate(p,speed,dt,time){const u=p.userData;
  u.blink-=dt;const bl=(u.blink<0&&u.blink>-.12)?.1:1;if(u.blink<-.12)u.blink=2+Math.random()*4;u.eyes.forEach(e=>{if(e.userData.sy===undefined)e.userData.sy=e.scale.y;e.scale.y=e.userData.sy*bl});
  u.lookNext-=dt;if(u.lookNext<0){u.lookY=(Math.random()-.5)*1.0;u.lookNext=1.5+Math.random()*3}
@@ -342,7 +368,7 @@ const NPC=[];
 function tag(text){const c=cvs(320,72,(x,w,h)=>{x.fillStyle='rgba(30,26,28,.82)';x.beginPath();x.roundRect(4,8,312,52,26);x.fill();x.fillStyle='#fff';x.font='bold 28px system-ui,sans-serif';x.textAlign='center';x.fillText(text,160,45)});
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),depthTest:false,transparent:true}));s.scale.set(2.2,.5,1);s.renderOrder=10;return s}
 function polyRoute(r){const pts=[];for(let i=0;i<r.p.length;i+=2)pts.push(new THREE.Vector3(r.p[i],0,r.p[i+1]));return pts.concat(pts.slice(1,-1).reverse())}
-function addNpc(o,x,z,ry,route){const p=person(o.look);const [fx,fz]=findFree(x,z,.6);p.position.set(fx,0,fz);p.rotation.y=ry;
+function addNpc(o,x,z,ry,route){const p=person(Object.assign({role:o.role},o.look));const [fx,fz]=findFree(x,z,.6);p.position.set(fx,0,fz);p.rotation.y=ry;
  if(o.name){const tg=tag(o.name);tg.position.y=2.55;p.add(tg)}
  const n={p,name:o.name,role:o.role,lines:o.lines||[],route:route||null,ri:0,li:0,ambient:!o.name,speed:o.speed||1.4};NPC.push(n);return n}
 const T6=VIP[5],T1=VIP[0];
@@ -394,6 +420,7 @@ function teleport(v){const [fx,fz]=findFree(v.x+6,v.z+7,1);hero.position.set(fx,
 const heroPin=(()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(9,28,16),new THREE.MeshBasicMaterial({color:0x2dd4ff,fog:false,depthTest:false,transparent:true}));c.rotation.x=Math.PI;c.position.y=26;c.renderOrder=12;g.add(c);g.visible=false;scene.add(g);return g})();
 function setMap(on){mapMode=on;frame.mapSnap=0;if(!on)frame.first=true;$('mapui').style.display=on?'block':'none';$('mapbtn').textContent=on?'Back to ground':'Eagle-eye map';
  ['joy','jump','wave','dance','run','hint'].forEach(i=>$(i).style.display=on?'none':'');talk.style.display='none';card.style.display='none';
+ $('navbtn').style.display=on?'none':'';navcard.style.display=on?'none':(nav?'block':'none');navsheet.style.display='none';
  if(on){mapC.set(hero.position.x,0,hero.position.z);scene.fog.near=1500;scene.fog.far=3200;VIP.forEach(v=>{v.beam.scale.set(3,1,3);v.badge.scale.set(26,26,1);v.badge.position.y=75});heroPin.visible=true}
  else{scene.fog.near=70;scene.fog.far=260;VIP.forEach(v=>{v.beam.scale.set(1,1,1);v.badge.scale.set(3,3,1);v.badge.position.y=11.5});heroPin.visible=false}}
 
@@ -411,10 +438,106 @@ function drawRadar(){const W=216,R=W/2,z=.62;rc.clearRect(0,0,W,W);rc.save();rc.
  rc.fillStyle='#9ec47d';rc.fillRect(0,0,W,W);rc.translate(R,R);rc.rotate(yaw);rc.scale(z,z);rc.drawImage(mapImg,-(hero.position.x-bx0)*MS,-(hero.position.z-bz0)*MS);
  VIP.forEach(v=>{let dx=(v.x-hero.position.x)*MS,dz=(v.z-hero.position.z)*MS;const d=Math.hypot(dx,dz),lim=(R-12)/z;if(d>lim){dx*=lim/d;dz*=lim/d}rc.fillStyle=v.found?'#9a9a9a':'#ffd24a';rc.strokeStyle='#222';rc.lineWidth=2.5;rc.beginPath();rc.arc(dx,dz,10,0,6.283);rc.fill();rc.stroke()});
  NPC.forEach(n=>{if(n.ambient)return;const dx=(n.p.position.x-hero.position.x)*MS,dz=(n.p.position.z-hero.position.z)*MS;if(Math.hypot(dx,dz)<(R-8)/z){rc.fillStyle='#7a5ccf';rc.beginPath();rc.arc(dx,dz,6,0,6.283);rc.fill()}});
+ if(nav&&nav.pts){rc.strokeStyle='#2dd4ff';rc.lineWidth=5;rc.lineCap='round';rc.lineJoin='round';rc.beginPath();let st=false;
+  nav.pts.forEach(q=>{const dx=(q[0]-hero.position.x)*MS,dz=(q[1]-hero.position.z)*MS;if(Math.hypot(dx,dz)>(R-6)/z){st=false;return}st?rc.lineTo(dx,dz):rc.moveTo(dx,dz);st=true});rc.stroke()}
  rc.restore();
  rc.save();rc.translate(R,R);rc.fillStyle='#fff';rc.strokeStyle='#1e1a1c';rc.lineWidth=3;rc.beginPath();rc.moveTo(0,-13);rc.lineTo(9,10);rc.lineTo(0,5);rc.lineTo(-9,10);rc.closePath();rc.stroke();rc.fill();rc.restore()}
 
+// real navigation over the campus road and path network (graph from OSM ways)
+const GN=[],GE=[],nGrid=new Map();
+function nodeAt(x,z){const k=Math.round(x/4)+','+Math.round(z/4);const v=nGrid.get(k);if(v!==undefined)return v;GN.push({x,z});GE.push([]);const i=GN.length-1;nGrid.set(k,i);return i}
+data.R.forEach(r=>{const p=r.p;let prev=-1;
+ for(let i=0;i<p.length;i+=2){const idx=nodeAt(p[i],p[i+1]);
+  if(prev>=0&&prev!==idx){const w=Math.hypot(GN[idx].x-GN[prev].x,GN[idx].z-GN[prev].z);GE[prev].push({j:idx,w,n:r.n||null,f:r.f});GE[idx].push({j:prev,w,n:r.n||null,f:r.f})}
+  prev=idx}});
+function nearNode(x,z){let bi=0,bd=1e18;for(let i=0;i<GN.length;i++){const d=(GN[i].x-x)*(GN[i].x-x)+(GN[i].z-z)*(GN[i].z-z);if(d<bd){bd=d;bi=i}}return bi}
+function dijkstra(a,b){const n=GN.length,dist=new Array(n).fill(1e18),prev=new Array(n).fill(-1),pe=new Array(n).fill(0),used=new Array(n).fill(false);dist[a]=0;
+ for(;;){let u=-1,du=1e18;for(let i=0;i<n;i++)if(!used[i]&&dist[i]<du){du=dist[i];u=i}if(u<0||u===b)break;used[u]=true;
+  for(const e of GE[u]){const nd=du+e.w;if(nd<dist[e.j]){dist[e.j]=nd;prev[e.j]=u;pe[e.j]=e}}}
+ if(dist[b]>1e17)return null;const nodes=[],edges=[];let u=b;while(u!==-1){nodes.unshift(u);if(prev[u]!==-1)edges.unshift(pe[u]);u=prev[u]}return {nodes,edges,total:dist[b]}}
+const CMP=[[0,-1,'north'],[1,-1,'north-east'],[1,0,'east'],[1,1,'south-east'],[0,1,'south'],[-1,1,'south-west'],[-1,0,'west'],[-1,-1,'north-west']];
+function compass(dx,dz){let best='',bd=-2;for(const c of CMP){const d=(dx*c[0]+dz*c[1])/(Math.hypot(dx,dz)*Math.hypot(c[0],c[1])||1);if(d>bd){bd=d;best=c[2]}}return best}
+const eName=e=>e.n||(e.f?'the walkway':'the road');
+function buildSteps(route){const eds=route.edges,nds=route.nodes;
+ const H=eds.map((e,i)=>Math.atan2(GN[nds[i+1]].x-GN[nds[i]].x,GN[nds[i+1]].z-GN[nds[i]].z));
+ const steps=[];let cur=null;
+ for(let i=0;i<eds.length;i++){const nm=eName(eds[i]);
+  if(!cur){cur={name:nm,dist:eds[i].w,h:H[i]};continue}
+  let d=H[i]-cur.h;d=Math.atan2(Math.sin(d),Math.cos(d));
+  if(nm===cur.name&&Math.abs(d)<.45){cur.dist+=eds[i].w;cur.h=H[i];continue}
+  steps.push(Object.assign(cur,{turn:d}));cur={name:nm,dist:eds[i].w,h:H[i]}}
+ if(cur)steps.push(Object.assign(cur,{turn:0}));
+ let cum=0;steps.forEach(s=>{s.cum=cum;cum+=s.dist});
+ return steps.map((s,k)=>{let t;
+  if(k===0){t='Head '+compass(GN[route.nodes[1]].x-GN[route.nodes[0]].x,GN[route.nodes[1]].z-GN[route.nodes[0]].z)+' on '+s.name}
+  else{const side=s.turn<0?'right':'left',a=Math.abs(s.turn);t=(a<1.15?'Keep ':'Turn ')+side+' onto '+s.name}
+  return Object.assign(s,{text:t})})}
+let nav=null,routeMesh=null;
+const routeTex=tex(cvs(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#2dd4ff';x.lineWidth=10;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14,50);x.lineTo(32,16);x.lineTo(50,50);x.stroke()}));
+function clearRoute(){if(routeMesh){scene.remove(routeMesh);routeMesh.geometry.dispose();routeMesh=null}}
+function showRoute(pts){clearRoute();const fl=[];pts.forEach(q=>fl.push(q[0],q[1]));const g=ribbonGeo([{p:fl,w:3}],.1,5);
+ routeMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:routeTex,transparent:true,opacity:.95,depthWrite:false}));
+ routeMesh.renderOrder=4;scene.add(routeMesh)}
+ANIM.push(dt=>{if(routeMesh)routeMesh.material.map.offset.x-=dt*.7});
+const navcard=$('navcard'),nins=$('nins'),nsub=$('nsub'),nsteps=$('nsteps'),navsheet=$('navsheet'),dstlist=$('dstlist');
+const DESTS=[{n:'The Pyramid',x:364,z:-203},{n:'Terminal Food Court',x:315,z:-134},{n:'Lotus Food Court',x:278,z:-19},{n:'Infosys Fountain',x:223,z:-242},{n:'MLCP parking',x:-120,z:-282},{n:'Gate 6 (main entry)',x:134,z:295}];
+VIP.forEach(v=>DESTS.push({n:'Tree '+v.n+' · '+v.who,x:v.x,z:v.z}));
+function startNav(dest){const a=nearNode(hero.position.x,hero.position.z),b=nearNode(dest.x,dest.z);
+ const r=dijkstra(a,b);if(!r)return;
+ const pts=[[hero.position.x,hero.position.z]];r.nodes.forEach(i=>pts.push([GN[i].x,GN[i].z]));pts.push([dest.x,dest.z]);
+ let len=0;for(let i=0;i<pts.length-1;i++)len+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+ nav={dest,route:r,pts,steps:buildSteps(r),rem:r.total,len,arr:0};
+ showRoute(pts);navcard.style.display='block';nsteps.style.display='none';
+ nsteps.innerHTML=nav.steps.map(s=>'<div>'+s.text+' · '+Math.round(s.dist)+' m</div>').join('')+'<div><b>Arrive at '+dest.n+'</b></div>';
+ card.style.display='none';talking=null}
+function endNav(){nav=null;clearRoute();navcard.style.display='none'}
+function updateNav(dt){if(!nav)return;const p=nav.pts;let best=1e18,bs=0,acc=0;
+ for(let i=0;i<p.length-1;i++){const ax=p[i][0],az=p[i][1],ex=p[i+1][0]-ax,ez=p[i+1][1]-az,l2=ex*ex+ez*ez||1;
+  let t=((hero.position.x-ax)*ex+(hero.position.z-az)*ez)/l2;t=Math.max(0,Math.min(1,t));
+  const d=Math.hypot(hero.position.x-ax-ex*t,hero.position.z-az-ez*t),seg=Math.sqrt(l2);
+  if(d<best){best=d;bs=acc+seg*t}acc+=seg}
+ nav.rem=Math.max(0,nav.len-bs);
+ const frac=nav.route.total?bs/nav.len*nav.route.total:0;
+ let si=nav.steps.findIndex(s=>frac<s.cum+s.dist-.01);if(si<0)si=nav.steps.length-1;
+ const st=nav.steps[si];
+ nins.textContent=nav.rem<9?'Arriving: '+nav.dest.n:st.text;
+ nsub.textContent=nav.rem<9?'You have reached '+nav.dest.n:(Math.round(nav.rem)+' m to go'+(si+1<nav.steps.length?' · then '+nav.steps[si+1].text.toLowerCase():''));
+ for(let i=0;i<nsteps.children.length;i++)nsteps.children[i].classList.toggle('done',i<si);
+ if(nav.rem<9){nav.arr+=dt;if(nav.arr>5)endNav()}}
+$('navbtn').onclick=()=>{dstlist.innerHTML='';DESTS.forEach(d=>{const el=document.createElement('div');el.className='dst';
+ el.innerHTML='<span>'+d.n+'</span><small>'+Math.round(Math.hypot(d.x-hero.position.x,d.z-hero.position.z))+' m</small>';
+ el.onclick=()=>{navsheet.style.display='none';startNav(d)};dstlist.appendChild(el)});navsheet.style.display='block'};
+$('navclose').onclick=()=>navsheet.style.display='none';
+$('nend').onclick=endNav;
+navcard.onclick=e=>{if(e.target.id!=='nend')nsteps.style.display=nsteps.style.display==='block'?'none':'block'};
+// talking characters: Gemini live chat when a proxy endpoint is configured, canned lines otherwise
+const AI_CONFIG={endpoint:''}; // Cloudflare Worker URL goes here (worker holds the Gemini key and only serves Origin/Referer https://suhek7.github.io). POST the Gemini generateContent JSON body to it; it forwards to gemini-2.0-flash and returns the response.
+const chatPanel=$('chatpanel'),chatLog=$('chatlog'),chatIn=$('chatin');
+let chatNpc=null,chatHist=[],chatBusy=false;
+function personaOf(n){return 'You are '+n.name+', '+n.role+', on the Infosys campus in Electronic City, Bengaluru, inside a friendly fan-made 3D walkable campus called The Infocions. You are a fictional sample character, not a real employee. Speak casually and warmly in 1-3 short sentences, plain text only. You know these campus spots and can give simple walking directions: the glass Pyramid, Terminal Food Court, Lotus Food Court, the Infosys Fountain, the MLCP parking, Gate 6 (main entry), Infosys Avenue, and 7 memorial trees planted by famous visitors (Ratan Tata, Bill Gates, Andrew Ng and others). The player is walking the campus right now. Never claim to be a real person, never discuss real Infosys business or confidential topics.'}
+function chatSay(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;chatLog.appendChild(d);chatLog.scrollTop=chatLog.scrollHeight}
+function openChat(n){chatNpc=n;chatHist=[];chatLog.innerHTML='';chatPanel.style.display='block';talking=n;n.p.userData.talk=1;n.p.userData.wave=1.2;
+ chatSay('them','<b>'+n.name+'</b> '+n.lines[0]);
+ if(!AI_CONFIG.endpoint)setTimeout(()=>{if(chatPanel.style.display==='block')chatSay('them','<b>'+n.name+'</b> <span style="opacity:.6">(live AI chat switches on once the AI service is connected; till then I have a few things to say)</span>')},350);
+ chatIn.value='';chatIn.focus()}
+$('chatclose').onclick=()=>{chatPanel.style.display='none';if(chatNpc)chatNpc.p.userData.talk=0;chatNpc=null};
+async function askAI(text){if(!AI_CONFIG.endpoint)return null;
+ chatHist.push({role:'user',parts:[{text}]});
+ try{const r=await fetch(AI_CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:personaOf(chatNpc)}]},contents:chatHist.slice(-8),generationConfig:{maxOutputTokens:120,temperature:.9}})});
+  const j=await r.json();const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]&&j.candidates[0].content.parts[0].text;
+  if(t){chatHist.push({role:'model',parts:[{text:t}]});return t}}catch(e){}
+ return null}
+function sendChat(){const t=chatIn.value.trim();if(!t||chatBusy||!chatNpc)return;chatIn.value='';chatSay('me','<b>You</b> '+t.replace(/</g,'&lt;'));
+ (async()=>{chatBusy=true;chatNpc.p.userData.talk=1;let a=await askAI(t);
+  if(!a){const n=chatNpc;n.li=(n.li+1)%n.lines.length;a=n.lines[n.li]}
+  chatSay('them','<b>'+chatNpc.name+'</b> '+a.replace(/</g,'&lt;'));chatBusy=false;if(chatNpc)chatNpc.p.userData.talk=0})()}
+$('chatsend').onclick=sendChat;
+chatIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat()});
+talk.onclick=()=>{const n=near.npc;if(!n)return;if(n.name){openChat(n)}else{if(talking===n)n.li=(n.li+1)%n.lines.length;talking=n}};
 const at=Q.get('at');
+if(at==='navsheet'){hero.position.set(100,0,298);yaw=Math.PI/2;$('navbtn').onclick()}
+if(at==='navpyr'){hero.position.set(100,0,298);yaw=Math.PI/2;startNav(DESTS[0])}
+if(at==='chat'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);yaw=.7;openChat(n)}
 if(at&&at.startsWith('tree')){const v=VIP[+at.slice(4)-1]||VIP[5];teleport(v);yaw=Math.atan2(hero.position.x-v.x,hero.position.z-v.z)+.5}
 if(at==='npc'){const n=NPC[0];hero.position.set(n.p.position.x-2,0,n.p.position.z+2);talking=n;yaw=.7}
 if(at==='map'){setMap(true);mapC.set(0,0,120);mapDist=560}
@@ -464,17 +587,18 @@ function frame(){
  VIP.forEach(v=>{const d=Math.hypot(hero.position.x-v.x,hero.position.z-v.z);v.d=d;if(!mapMode&&d<9&&!v.found){v.found=true;v.beam.material.opacity=.07;v.ring.material.color.setHex(0xffffff)}v.near=d<9});
  if(!mapMode){talk.style.display=near.npc?'block':'none';if(!near.npc)talking=null;
   let shown=false;
-  if(talking&&near.npc===talking){showCard(talking.name,talking.role,talking.lines[talking.li],'Tap Talk again');shown=true}
-  else{const v=VIP.find(v=>v.near);if(v){showCard('Tree '+v.n+': '+v.who,v.role,'<i>'+v.tree+'</i>, '+v.date+'.<br>'+v.note,v.exact?'Spot from a published photo.':'Approximate pin from his trees map. Exact spot not published.');shown=true}}
+  if(talking&&near.npc===talking&&!chatNpc){showCard(talking.name,talking.role,talking.lines[talking.li],'Tap Talk again');shown=true}
+  else{const v=VIP.find(v=>v.near);if(v&&!nav){showCard('Tree '+v.n+': '+v.who,v.role,'<i>'+v.tree+'</i>, '+v.date+'.<br>'+v.note,v.exact?'Spot from a published photo.':'Approximate pin from his trees map. Exact spot not published.');shown=true}}
   if(!shown)card.style.display='none';
   const left=VIP.filter(v=>!v.found);
-  if(left.length){let best=left[0];left.forEach(v=>{if(v.d<best.d)best=v});const dx=best.x-hero.position.x,dz=best.z-hero.position.z;
+  if(nav){goaltxt.textContent='To '+nav.dest.n+', '+Math.round(nav.rem)+' m';arrow.style.transform='rotate(0deg)'}
+  else if(left.length){let best=left[0];left.forEach(v=>{if(v.d<best.d)best=v});const dx=best.x-hero.position.x,dz=best.z-hero.position.z;
    const f=Math.atan2(-Math.cos(yaw),-Math.sin(yaw));let r2=Math.atan2(dz,dx)-f;r2=Math.atan2(Math.sin(r2),Math.cos(r2));
    arrow.style.transform='rotate('+(r2*180/Math.PI)+'deg)';goaltxt.textContent='Tree '+best.n+', '+best.who.split(' ').slice(-1)[0]+', '+Math.round(best.d)+' m ('+(7-left.length)+'/7)'}
   else{goaltxt.textContent='All 7 trees found';arrow.style.display='none'}
  }
  const dmm=new THREE.Object3D();
- ANIM.forEach(f=>f(dt,time));
+ ANIM.forEach(f=>f(dt,time));updateNav(dt);
  for(let i=0;i<60;i++){const v=VIP[i%7];const ph=i*1.7;const y=((time*(.4+(i%5)*.12)+ph)%9);const a=ph+time*.3;dmm.position.set(v.x+Math.cos(a)*(1.5+(i%4)),9-y,v.z+Math.sin(a)*(1.5+(i%4)));dmm.rotation.set(time+ph,time,0);dmm.updateMatrix();petals.setMatrixAt(i,dmm.matrix)}petals.instanceMatrix.needsUpdate=true;
  VIP.forEach(v=>{v.ring.scale.setScalar(1+Math.sin(time*2.5)*.03)});
  birds.forEach((b,i)=>{b.a+=dt*b.s;b.m.position.set(hero.position.x+Math.cos(b.a)*b.r,b.h+Math.sin(time*.7+i)*2,hero.position.z+Math.sin(b.a)*b.r);b.m.rotation.y=-b.a;b.m.rotation.z=Math.sin(time*9+i)*.5});
